@@ -1,0 +1,110 @@
+/* Taller de Bolsillo - sistema de movimiento (de design/motion.md, seccion 3).
+   Los keyframes terminan en el estado natural del elemento: quitar la animacion
+   (movimiento reducido, repintado silencioso) no cambia su aspecto. */
+
+/* --- keyframes: exactos del prototipo --- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(var(--enter-dist))}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes draw{from{stroke-dashoffset:var(--p)}to{stroke-dashoffset:0}}
+@keyframes knob{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes sheetUp{from{transform:translateY(var(--sheet-dist));opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* --- entrada de contenido: SOLO si la vista lo pide (data-motion) --- */
+.view[data-motion="entrada"] > *{
+  animation:fadeUp var(--d-enter) var(--ease-out) backwards;
+  animation-delay:calc(var(--i,0) * var(--stagger-step) + var(--stagger-base)); /* --i = min(i,8), lo pone JS */
+}
+.view[data-motion="entrada"] .hbar i{animation:grow var(--d-bar) var(--ease-out) backwards;animation-delay:var(--delay-bar)}
+.view[data-motion="entrada"] .thin i{animation:grow var(--d-bar) var(--ease-out) backwards;animation-delay:var(--delay-bar-thin)}
+.view[data-motion="entrada"] .arc .prog{animation:draw var(--d-arc) var(--ease-out) backwards;animation-delay:var(--delay-bar)}
+.view[data-motion="entrada"] .arc .knob{animation:knob var(--d-pop) var(--ease-pop) backwards;animation-delay:var(--delay-knob)}
+/* barras que brotan: en entrada de vista y cuando cambian los datos del grafico */
+.view:is([data-motion="entrada"],[data-motion="datos"]) .mini span,
+.view:is([data-motion="entrada"],[data-motion="datos"]) .chart rect.bar{
+  animation:rise var(--d-enter) var(--ease-pop) backwards; /* animation-delay: en linea, como el prototipo */
+}
+/* propiedades estaticas que deben estar siempre (no dentro del gating) */
+.hbar i,.thin i{transform-origin:left}
+.mini span,.chart rect.bar{transform-origin:bottom}
+.chart rect.bar,.arc .knob{transform-box:fill-box}
+.arc .knob{transform-origin:center}
+
+/* --- capas: siempre animadas al abrirse (salvo hoja ya abierta que se actualiza en sitio) --- */
+.scrim{animation:fade var(--d-fade-scrim) ease backwards}
+.sheet{animation:sheetUp var(--d-sheet) var(--ease-out) backwards}
+.scrim[data-estatica],.scrim[data-estatica] .sheet{animation:none}
+.visor{animation:fade var(--d-fade) ease backwards}
+.toast{animation:fade var(--d-fade) ease backwards}
+.m-fade{animation:fade var(--d-fade) ease backwards}     /* nodo recien sustituido (etiqueta de estado) */
+
+/* --- pantalla de entrada «Arranque» (index.html #intro, js/ui/intro.js; propuesta: design/intro-propuestas/concepto-1.html) ---
+   Coreografía: la esfera aparece (0 s), marcas y números en cascada (0,12 s), la aguja acelera hasta el corte
+   (0,3 s → 0,75 s), tiembla, cae a ralentí con rebote (→ 1,7 s) mientras el arco verde la sigue y saltan chispas;
+   se enciende el piloto del eje con una onda (1,4 s) y entran el nombre letra a letra (1,3 s) y el lema (1,62 s).
+   Sale a los 2,2 s: se desvanece y crece un poco, y la portada hace su fade-up normal debajo;
+   mientras dura, las animaciones de la app esperan en pausa (html.intro). */
+#intro{position:fixed;inset:0;z-index:calc(var(--z-visor) + 10);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:env(safe-area-inset-top) max(var(--app-gutter),env(safe-area-inset-right)) calc(var(--sp-18) + env(safe-area-inset-bottom)) max(var(--app-gutter),env(safe-area-inset-left));overflow:hidden;background:linear-gradient(180deg,var(--bg),var(--bg-2))}
+.intro-dial{position:relative;width:300px;height:300px;flex:none}
+.intro-dial svg{position:absolute;inset:0;overflow:visible}
+.intro-halo{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;opacity:.35;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--green) 32%,transparent),color-mix(in srgb,var(--green) 10%,transparent) 55%,transparent);
+  animation:introHalo 1.5s var(--ease-out) .55s backwards}
+.intro-esfera{position:absolute;left:50%;top:50%;width:284px;height:284px;margin:-142px 0 0 -142px;border-radius:50%;background:var(--card-grad);
+  box-shadow:var(--shadow),inset 0 0 0 6px color-mix(in srgb,var(--track) 55%,transparent);animation:introEsfera .6s var(--ease-out) backwards}
+.intro-dial text{font:var(--fw-medium) var(--fs-xs) var(--f-ui);fill:var(--muted);font-variant-numeric:tabular-nums}
+.intro-dial text.rl{fill:var(--red)}
+.intro-dial .intro-x1k{font-size:9px;letter-spacing:.08em} /* 9px a proposito: rotulo «x1000» del dial, no coincide con ningun token (--fs-plate-eu es de la matricula) */
+.intro-tk{stroke:var(--faint);stroke-width:1.5;stroke-linecap:round}
+.intro-tk.mj{stroke:var(--muted);stroke-width:2.4}
+.intro-tk.rl{stroke:var(--red)}
+.intro-tk,.intro-dial text{animation:introFade .35s var(--ease-out) backwards;animation-delay:calc(.12s + var(--k,0) * 8ms)}
+.intro-pista{fill:none;stroke:var(--track);stroke-width:7;stroke-linecap:round}
+.intro-prog{fill:none;stroke:url(#intro-gA);stroke-width:7;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:27;
+  animation:introArco 1.4s linear .3s backwards}
+.intro-zona{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:18 100;stroke-dashoffset:-82;opacity:.75;
+  animation:introFade .4s var(--ease-out) .4s backwards}
+.intro-pista,.intro-eje,.intro-eje2{animation:introFade .4s var(--ease-out) .1s backwards}
+.intro-aguja{transform-origin:150px 150px;transform:rotate(62deg);fill:var(--green);animation:introAguja 1.4s linear .3s backwards}
+.intro-eje{fill:var(--fg)}.intro-eje2{fill:var(--surface)}
+.intro-led{fill:var(--green);transform-box:fill-box;transform-origin:center;animation:introPop .5s var(--ease-pop) 1.4s backwards}
+.intro-onda{fill:none;stroke:var(--green);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center;animation:introOnda .8s var(--ease-out) 1.4s}
+.intro-chispa{opacity:0;fill:var(--green-2);animation:introChispa .6s var(--ease-out) backwards;animation-delay:calc(.74s + var(--k,0) * 18ms)}
+.intro-chispa.o{fill:var(--orange)}
+.intro-t{margin:30px 0 0;font:var(--fw-medium) var(--fs-h1)/var(--lh-h1) var(--f-ui);letter-spacing:var(--ls-tight);color:var(--fg);white-space:nowrap}
+.intro-t span{display:inline-block;animation:fadeUp .7s var(--ease-out) backwards;animation-delay:calc(1.3s + var(--k,0) * 16ms)}
+.intro-s{margin:8px 0 0;font-size:var(--fs-sub);color:var(--muted);text-align:center;text-wrap:balance;animation:fadeUp .6s var(--ease-out) 1.62s backwards}
+#intro.sale{animation:introSale .45s var(--ease-out) forwards;pointer-events:none}
+html.intro #app *,html.intro #app,html.intro #dock,html.intro #dock *{animation-play-state:paused!important}
+@keyframes introFade{from{opacity:0}}
+@keyframes introEsfera{from{opacity:0;transform:scale(.86)}}
+@keyframes introHalo{0%{opacity:0;transform:scale(.5)}40%{opacity:.95;transform:scale(1)}}
+@keyframes introPop{from{opacity:0;transform:scale(0)}}
+@keyframes introOnda{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(5)}}
+@keyframes introChispa{from{opacity:1;transform:none}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+/* La aguja acelera como un motor (curva propia: con la de llegada saltaba de golpe), llega al corte, tiembla y cae a ralentí con rebote */
+@keyframes introAguja{
+  0%{transform:rotate(-135deg);animation-timing-function:cubic-bezier(0.45,0,0.15,1)}
+  32%{transform:rotate(128deg);animation-timing-function:var(--ease-out)}
+  40%{transform:rotate(122deg);animation-timing-function:var(--ease-out)}
+  47%{transform:rotate(128deg);animation-timing-function:var(--ease-pop)}
+  100%{transform:rotate(62deg)}}
+@keyframes introArco{
+  0%{stroke-dashoffset:101;animation-timing-function:cubic-bezier(0.45,0,0.15,1)}
+  32%{stroke-dashoffset:2.6;animation-timing-function:var(--ease-out)}
+  40%{stroke-dashoffset:4.4;animation-timing-function:var(--ease-out)}
+  47%{stroke-dashoffset:2.6;animation-timing-function:var(--ease-pop)}
+  100%{stroke-dashoffset:27}}
+@keyframes introSale{to{opacity:0;transform:scale(1.06)}}
+/* Pantallas estrechas (≤ 340 px) y móvil en horizontal: el dial de 300 px se reduce para que nombre y lema quepan */
+@media (max-width:340px){.intro-dial{zoom:.88}}
+@media (max-height:460px){.intro-dial{zoom:.62}.intro-t{margin-top:10px}#intro{padding-bottom:env(safe-area-inset-bottom)}}
+
+/* --- movimiento reducido (obligatorio) --- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  #intro{display:none}                                   /* sin movimiento no hay entrada (motion.md) */
+  .carousel:hover .photo-wrap{transform:none}            /* el giro de la foto es decorativo */
+}

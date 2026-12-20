@@ -1,0 +1,114 @@
+/* Hojas: Nuevo / Editar vehículo (formVehiculo) y Foto del vehículo (formFoto). */
+import * as vehiculos from "../datos/vehiculos.js";
+import * as fotos from "../datos/fotos.js";
+import { st } from "./estado.js";
+import { $, $$, esc, leerNumero } from "./util.js";
+import { ic } from "./iconos.js";
+import { silueta } from "./silueta.js";
+import { foto } from "./componentes.js";
+import { U } from "./fotos-ui.js";
+import { COLORS, V } from "./puente.js";
+import { sheet, sheetHead, closeSheet, confirmar, toast } from "./capas.js";
+import { guardando, TXT_SIN_ESPACIO } from "./errores.js";
+import { go } from "./ruta.js";
+import { pedirRender } from "./render.js";
+
+const msgFoto = e => e?.code === "sin-espacio" ? TXT_SIN_ESPACIO : "No se ha podido leer esa imagen";
+
+export function formVehiculo(v) {
+  const n = !v;
+  v = v || { nombre: "", modelo: "", anio: "", matricula: "", bastidor: "", combustible: "", km: 0, color: COLORS[1], tipo: "coche", itv: "", seguro: { cia: "", vence: "", poliza: "" }, neumatico: "", fotoId: null };
+  const tmp = { fotoId: v.fotoId, url: U(v.fotoId), fotoRecorte: v.fotoRecorte, fotoPropia: v.fotoPropia, color: v.color, tipo: v.tipo, subida: null };
+  sheet(`${sheetHead(n ? "Nuevo vehículo" : "Editar vehículo")}
+  <form id="f-veh">
+   <div class="drop"><div class="photo" id="pv-photo"></div>
+    <label class="btn soft con-ico" for="fv-foto"><span class="ico-s">${ic("cam")}</span>Elegir foto</label>
+    <input id="fv-foto" type="file" accept="image/*" class="so">
+    <p class="muted small">Una foto tuya o una imagen del modelo. Las de fondo transparente (PNG) quedan mejor.</p></div>
+   <div class="grid2"><label>Nombre<input id="fv-n" required maxlength="80" value="${esc(v.nombre)}" placeholder="Ej. Mazda CX-5"></label><label>Modelo / versión<input id="fv-m" maxlength="80" value="${esc(v.modelo)}" placeholder="Ej. 2.2 Skyactiv-D"></label></div>
+   <div class="grid2"><label>Matrícula<input id="fv-p" required maxlength="20" value="${esc(v.matricula)}" placeholder="0000 XXX"></label><label>Año<input id="fv-a" type="number" inputmode="numeric" min="1900" max="2100" value="${esc(v.anio)}" placeholder="2018"></label></div>
+   <label>Nº de bastidor (VIN)<input id="fv-vin" class="vin" value="${esc(v.bastidor)}" maxlength="17" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="17 caracteres, figura en el permiso de circulación"></label>
+   <div class="grid2"><label>Tipo<select id="fv-t">${[["coche", "Turismo"], ["suv", "SUV / todoterreno"], ["furgoneta", "Furgoneta"], ["moto", "Moto"]].map(([k, l]) => `<option value="${esc(k)}" ${k === v.tipo ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+    <label>Combustible<select id="fv-c"><option value="">Sin indicar</option>${["Gasolina", "Diésel", "Híbrido", "Eléctrico", "GLP"].map(c => `<option ${c === v.combustible ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>
+   <div class="grid2"><label>Kilómetros<input id="fv-k" inputmode="numeric" autocomplete="off" value="${esc(v.km)}"></label><label>Neumático<input id="fv-ne" maxlength="40" value="${esc(v.neumatico)}" placeholder="225/45 R17"></label></div>
+   <div class="grid2"><label>Próxima ITV<input id="fv-i" type="date" value="${esc(v.itv || "")}"></label><label>Seguro vence<input id="fv-sv" type="date" value="${esc(v.seguro?.vence || "")}"></label></div>
+   <div class="grid2"><label>Compañía de seguro<input id="fv-sc" maxlength="80" value="${esc(v.seguro?.cia)}" placeholder="Ej. Mapfre"></label><label>Nº de póliza<input id="fv-sp" class="vin" maxlength="40" value="${esc(v.seguro?.poliza)}" autocomplete="off" spellcheck="false" placeholder="Ej. 0123456789"></label></div>
+   <div><p class="small muted field-h">Color (para la silueta si no hay foto)</p><div class="swatches">${COLORS.map((c, i) => `<input type="radio" name="col" id="col${i}" value="${esc(c)}" ${c === v.color ? "checked" : ""}><label for="col${i}" style="background:${esc(c)}" aria-label="${["Blanco", "Gris plata", "Gris oscuro", "Negro", "Rojo", "Azul", "Verde", "Amarillo mostaza"][i] || `Color ${i + 1}`}"></label>`).join("")}</div></div>
+   <button class="btn green" type="submit">${n ? "Añadir vehículo" : "Guardar cambios"}</button>
+   ${n ? "" : `<button class="btn danger" type="button" id="fv-del">Eliminar vehículo</button>`}
+  </form>`);
+  const prev = () => { $("#pv-photo").innerHTML = tmp.url ? `<img src="${tmp.url}" alt="Vista previa" class="${tmp.fotoRecorte ? "cut" : ""}">` : silueta({ ...v, color: tmp.color, tipo: tmp.tipo }); };
+  prev();
+  $("#fv-foto").onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const r = await fotos.desdeArchivo(f);
+      if (tmp.subida) fotos.eliminar(tmp.subida).catch(() => {});      // la anterior elegida y no guardada
+      tmp.subida = r.id; tmp.fotoId = r.id; tmp.url = await fotos.url(r.id); tmp.fotoRecorte = r.recorte; tmp.fotoPropia = true;
+      prev();
+    } catch (err) { toast(msgFoto(err)); }
+  };
+  $("#fv-t").onchange = e => { tmp.tipo = e.target.value; prev(); };
+  $$('input[name="col"]').forEach(r => r.onchange = () => { tmp.color = r.value; prev(); });
+  const del = $("#fv-del");
+  if (del) confirmar(del, "Pulsa otra vez para eliminarlo con su historial", async () => {
+    const r = await guardando(() => vehiculos.eliminar(v.id));
+    if (!r.ok) return;
+    closeSheet(); go("vehiculos"); toast("Vehículo eliminado");
+  });
+  $("#f-veh").onsubmit = async e => {
+    e.preventDefault();
+    const kmN = leerNumero($("#fv-k").value) ?? 0;
+    if (Number.isNaN(kmN)) { toast("Escribe los kilómetros solo con números, por ejemplo 120.500"); $("#fv-k").focus(); return; }
+    /* Si cambian los km, vehiculos.guardar anota la lectura de hoy (kmFecha y kmLog), como el prototipo */
+    const campos = {
+      nombre: $("#fv-n").value.trim(), modelo: $("#fv-m").value.trim(), matricula: $("#fv-p").value.trim().toUpperCase(),
+      bastidor: $("#fv-vin").value.replace(/\s+/g, "").toUpperCase(), anio: $("#fv-a").value, tipo: tmp.tipo, combustible: $("#fv-c").value,
+      km: kmN, neumatico: $("#fv-ne").value.trim(), itv: $("#fv-i").value, color: tmp.color
+    };
+    const segCampos = { cia: $("#fv-sc").value.trim(), poliza: $("#fv-sp").value.trim().toUpperCase(), vence: $("#fv-sv").value };
+    const distinto = (a, b) => String(a ?? "") !== String(b ?? "");
+    const r = await guardando(async () => {
+      if (n) return vehiculos.guardar({ ...v, ...campos, seguro: segCampos, fotoId: tmp.fotoId, fotoRecorte: tmp.fotoRecorte, fotoPropia: tmp.fotoPropia || v.fotoPropia });
+      /* Se parte de la fila actual (el sync pudo cambiarla con la hoja abierta) y solo se aplica lo que la persona ha tocado */
+      const fresco = await vehiculos.obtener(v.id);
+      const cambios = {};
+      for (const k of Object.keys(campos)) if (distinto(campos[k], v[k])) cambios[k] = campos[k];
+      const seg = {};
+      for (const k of Object.keys(segCampos)) if (distinto(segCampos[k], v.seguro?.[k])) seg[k] = segCampos[k];
+      if (Object.keys(seg).length) cambios.seguro = { ...(fresco.seguro || {}), ...seg };
+      if (tmp.subida) Object.assign(cambios, { fotoId: tmp.fotoId, fotoRecorte: tmp.fotoRecorte, fotoPropia: true });
+      return vehiculos.guardar({ ...fresco, ...cambios });      // adopta la foto nueva y borra la sustituida
+    });
+    if (!r.ok) return;
+    closeSheet();
+    go("vehiculo", r.v?.id || v.id);
+    toast(n ? "Vehículo añadido" : "Cambios guardados");
+  };
+}
+
+export function formFoto() {
+  const v = V(st.vid);
+  if (!v) return;
+  sheet(`${sheetHead("Foto del vehículo")}<div class="drop"><div class="photo">${foto(v)}</div>
+   <label class="btn green con-ico" for="ff"><span class="ico-s">${ic("cam")}</span>Elegir foto</label>
+   <input id="ff" type="file" accept="image/*" class="so">
+   <p class="muted small">Sube una foto tuya o una imagen descargada del modelo. Se guarda reducida para no ocupar espacio.</p>
+   ${v.fotoId ? `<button class="btn soft" type="button" id="ff-quitar">Quitar foto y usar silueta</button>` : ""}</div>`);
+  $("#ff").onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    let r;
+    try { r = await fotos.desdeArchivo(f); } catch (err) { toast(msgFoto(err)); return; }
+    const g = await guardando(async () => vehiculos.guardar({ ...await vehiculos.obtener(v.id), fotoId: r.id, fotoRecorte: r.recorte, fotoPropia: true }));
+    if (!g.ok) { fotos.eliminar(r.id).catch(() => {}); return; }
+    closeSheet(); pedirRender("silencioso"); toast("Foto actualizada");
+  };
+  const q = $("#ff-quitar");
+  if (q) confirmar(q, "Pulsa otra vez para quitar la foto", async () => {
+    const g = await guardando(async () => vehiculos.guardar({ ...await vehiculos.obtener(v.id), fotoId: null, fotoQuitada: true }));
+    if (!g.ok) return;      // vehiculos.guardar borra la foto que ya no cuelga del vehículo
+    closeSheet(); pedirRender("silencioso"); toast("Foto quitada");
+  });
+}

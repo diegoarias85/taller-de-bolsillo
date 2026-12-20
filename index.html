@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Taller de Bolsillo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="El mantenimiento de los vehículos de casa, en el bolsillo.">
+<meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icono-192.png">
+<link rel="preload" href="fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/motion.css">
+<noscript><style>#intro{display:none}</style></noscript>
+<script>
+/* Tema recordado: se aplica antes de pintar para que no haya destello. La fuente de verdad es ajustes.tema (main.js lo sincroniza). */
+try{var t=localStorage.getItem("taller-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body>
+<noscript><p style="padding:24px">Taller de Bolsillo necesita JavaScript para funcionar.</p></noscript>
+<!-- Pantalla de entrada «Arranque» (js/ui/intro.js la retira; coreografía en css/motion.css; propuesta en design/intro-propuestas/concepto-1.html).
+     La aguja del cuentarrevoluciones sube al corte, tiembla y cae a ralentí; se enciende el piloto y entra el nombre letra a letra. -->
+<div id="intro" aria-hidden="true">
+ <div class="intro-dial">
+  <div class="intro-halo"></div>
+  <div class="intro-esfera"></div>
+  <svg viewBox="0 0 300 300" width="300" height="300">
+   <defs>
+    <linearGradient id="intro-gA" gradientUnits="userSpaceOnUse" x1="60" y1="240" x2="240" y2="60"><stop offset="0" style="stop-color:var(--green-2)"/><stop offset="1" style="stop-color:var(--green)"/></linearGradient>
+    <linearGradient id="intro-gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+   </defs>
+   <path class="intro-pista" pathLength="100" d="M63.74 236.27A122 122 0 1 1 236.26 236.27"/>
+   <path class="intro-zona" pathLength="100" d="M57.37 242.63A131 131 0 1 1 242.63 242.63"/>
+   <path class="intro-prog" pathLength="100" d="M63.74 236.27A122 122 0 1 1 236.26 236.27"/>
+   <g id="intro-marcas"></g>
+   <text class="intro-x1k" x="150" y="206" text-anchor="middle" style="--k:6">x1000</text>
+   <g class="intro-aguja"><polygon points="150,56 153.8,150 146.2,150"/><polygon points="146.2,150 153.8,150 152,170 148,170"/></g>
+   <circle class="intro-eje" cx="150" cy="150" r="12"/>
+   <circle class="intro-eje2" cx="150" cy="150" r="7.5"/>
+   <circle class="intro-onda" cx="150" cy="150" r="4"/>
+   <circle class="intro-led" cx="150" cy="150" r="4.2"/>
+   <g transform="translate(232 214)" id="intro-chispas"></g>
+   <ellipse cx="150" cy="78" rx="96" ry="52" fill="url(#intro-gV)" opacity=".45"/>
+  </svg>
+ </div>
+ <p class="intro-t" id="intro-t">Taller de Bolsillo</p>
+ <p class="intro-s">El mantenimiento de los vehículos de casa, en el bolsillo</p>
+</div>
+<script>
+/* Red de seguridad, en su propio script para que un fallo al montar el dial no la anule:
+   si la app no llega a arrancar, la entrada no se queda puesta (y no corta una salida ya empezada) */
+document.documentElement.classList.add("intro");
+requestAnimationFrame(function(){window.__intro0=performance.now()});   /* primer fotograma real de la entrada: intro.js cuenta desde aquí */
+setTimeout(function(){var i=document.getElementById("intro");if(i&&!i.classList.contains("sale")){i.remove();document.documentElement.classList.remove("intro");["app","dock"].forEach(function(x){var e=document.getElementById(x);if(e)e.inert=false})}},6000);
+/* Si a los 9 s no se ha pintado nada (un módulo que no carga, una copia de la app rota en el móvil…), en vez de
+   una pantalla vacía se enseña el error y «Reparar»: borra la copia guardada de la APP (service worker y cachés),
+   nunca los datos (IndexedDB), y recarga desde el servidor. */
+window.__fallos=[];
+addEventListener("error",function(e){window.__fallos.push((e.message||(e.target&&e.target.src?"No carga "+e.target.src:"Error"))+(e.filename?" @ "+e.filename.split("/").slice(-2).join("/")+":"+e.lineno:""))},true);
+addEventListener("unhandledrejection",function(e){var r=e.reason;window.__fallos.push(String(r&&(r.stack||r.message)||r).slice(0,300))});
+setTimeout(function(){var a=document.getElementById("app");if(!a||a.firstElementChild)return;
+ a.inert=false;a.innerHTML='<div class="view"><section class="card" style="padding:20px;display:grid;gap:12px;margin-top:24px"><h1>La app no ha arrancado</h1><p class="muted">Tus datos siguen guardados en este móvil. Pulsa «Reparar»: vuelve a descargar la app sin tocar tus datos.</p><button class="btn green" type="button" id="reparar">Reparar</button><p class="small muted" id="fallo-txt" style="word-break:break-word"></p></section></div>';
+ document.getElementById("fallo-txt").textContent="Detalle: "+(window.__fallos.join(" | ")||"sin error registrado (se quedó esperando)");
+ document.getElementById("reparar").onclick=function(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));Promise.all(p).then(function(){location.reload()},function(){location.reload()})};
+},9000);
+</script>
+<script>
+/* Monta las marcas, números, chispas y letras del cuentarrevoluciones antes de la primera pintura */
+(function(){
+ var NS="http://www.w3.org/2000/svg",g=document.getElementById("intro-marcas");
+ function el(n,at,k){var e=document.createElementNS(NS,n);for(var a in at)e.setAttribute(a,at[a]);e.style.setProperty("--k",k);return e}
+ for(var i=0;i<=40;i++){
+  var a=-135+i*6.75,mj=i%5===0,rl=i>=33,r=el("g",{transform:"rotate("+a+" 150 150)"},0);
+  r.appendChild(el("line",{x1:150,x2:150,y1:42,y2:mj?58:50,"class":"intro-tk"+(mj?" mj":"")+(rl?" rl":"")},i));g.appendChild(r);
+  if(mj){var rad=a*Math.PI/180,t=el("text",{x:(150+78*Math.sin(rad)).toFixed(2),y:(150-78*Math.cos(rad)+4.5).toFixed(2),"text-anchor":"middle","class":i/5>=7?"rl":""},i+4);t.textContent=i/5;g.appendChild(t)}
+ }
+ [[18,2],[26,10],[31,22],[20,27],[12,-8],[30,-2],[8,16],[24,-12]].forEach(function(v,k){
+  var c=el("circle",{r:(1.3+(k%3)*.45).toFixed(2),"class":"intro-chispa"+(k===3?" o":"")},k);
+  c.style.setProperty("--dx",v[0]+"px");c.style.setProperty("--dy",v[1]+"px");document.getElementById("intro-chispas").appendChild(c)});
+ var n=document.getElementById("intro-t"),s=n.textContent;n.textContent="";
+ for(var j=0;j<s.length;j++){var l=document.createElement("span");l.style.setProperty("--k",j);l.textContent=s[j]===" "?" ":s[j];n.appendChild(l)}
+})();
+</script>
+<!-- inert: mientras está la entrada no se puede tabular a la app que hay detrás (intro.js lo quita) -->
+<main class="app" id="app" aria-live="off" inert></main>
+<div class="dock"><nav id="dock" aria-label="Secciones" inert></nav></div>
+<div id="layer"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

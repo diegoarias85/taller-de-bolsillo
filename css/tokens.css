@@ -1,0 +1,419 @@
+/* ==========================================================================
+   Taller de Bolsillo - tokens de diseño
+   Fuente de verdad: prototipo/taller-de-bolsillo.html (lineas 7-47 y CSS de
+   componentes). Los valores son LITERALES del prototipo; no se ha cambiado
+   ninguno. Lo que en el prototipo estaba escrito a mano en los componentes
+   se ha convertido en tokens con nombre (secciones 4 a 9).
+
+   Uso: app/css/tokens.css debe ser una copia IDENTICA de este archivo.
+
+   Temas:
+   - Claro por defecto (:root).
+   - Oscuro con prefers-color-scheme salvo data-theme="light", o forzado
+     con data-theme="dark".
+   - CSS no permite compartir un bloque entre @media y un selector, asi que
+     el bloque oscuro aparece dos veces. DEBEN tener el mismo contenido
+     (seccion 3). Si se cambia uno, se cambia el otro.
+
+   Verificable: sustituir los literales del prototipo por estos tokens da
+   un render identico pixel a pixel en claro y oscuro.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. TEMA CLARO
+   -------------------------------------------------------------------------- */
+:root {
+  /* Fondo y superficies */
+  --bg: #eceef1;           /* arriba del degradado de pagina */
+  --bg-2: #e4e7eb;         /* abajo del degradado de pagina */
+  --surface: #f9fafb;      /* hojas modales, borde de badges, mando del interruptor */
+  --surface-2: #eef0f3;    /* rehundidos: campos, iconos, segmentado, stats */
+  --track: #e1e4e9;        /* pistas de barras, huecos vacios, kmbox, tstats */
+  --line: #e3e6ea;         /* separadores de lista */
+
+  /* Texto */
+  --fg: #1c2026;           /* principal; fondo del boton oscuro y del toast */
+  --muted: #585e68;        /* secundario */
+  --faint: #9aa0a8;        /* SOLO decorativo (marcas del medidor, borde discontinuo). Nunca texto */
+
+  /* Estado: verde = al dia */
+  --green: #34c472;
+  --green-2: #6fe3a0;
+  --green-ink: #0d6b35;
+  --green-soft: #d5f2e0;
+
+  /* Estado: morado = informacion / propio */
+  --purple: #a07cf0;
+  --purple-2: #c3a8ff;
+  --purple-ink: #6038c0;
+  --purple-soft: #ece3ff;
+
+  /* Estado: naranja = pronto */
+  --orange: #f59a1b;
+  --orange-soft: #fde8c8;
+  --orange-ink: #8a4e00;
+
+  /* Estado: rojo = vencido / peligro */
+  --red: #f2665b;
+  --red-soft: #fddad6;
+  --red-ink: #a8271e;
+
+  /* Relieve: luz cenital suave (brillo arriba, sombra en capas abajo) */
+  --card-grad: linear-gradient(180deg, #fdfdfe 0%, #f6f7f9 100%);
+  --hi: inset 0 1px 0 rgba(255, 255, 255, .95);
+  --edge: 0 0 0 1px rgba(20, 24, 30, .045);
+  --shadow: var(--edge), 0 1px 1px rgba(20, 24, 30, .03), 0 2px 3px rgba(20, 24, 30, .03), 0 10px 22px -8px rgba(20, 24, 30, .10);
+  --shadow-lift: var(--edge), 0 2px 2px rgba(20, 24, 30, .03), 0 6px 10px rgba(20, 24, 30, .04), 0 18px 32px -10px rgba(20, 24, 30, .14);
+  --inset: inset 0 1px 2px rgba(20, 24, 30, .07), inset 0 0 0 1px rgba(20, 24, 30, .03);
+  --press: inset 0 2px 4px rgba(20, 24, 30, .10), inset 0 0 0 1px rgba(20, 24, 30, .05);
+
+  /* Varios del tema */
+  --sticker: #d3d7dd;      /* sombra solida del hover "pegatina" */
+  --focus: #178a48;        /* anillo de foco */
+  --knob: #ffffff;         /* mando del medidor */
+  --photo-bg: radial-gradient(110% 75% at 50% 28%, #ffffff 0%, #f3f4f6 50%, #e6e8ec 100%);
+}
+
+/* --------------------------------------------------------------------------
+   2. TEMA OSCURO por preferencia del sistema (bloque A)
+   --------------------------------------------------------------------------
+   BLOQUE ESPEJO: mismo contenido que el bloque B de la seccion 3. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111317; --bg-2: #0c0e11; --surface: #1a1d22; --surface-2: #22262c; --track: #2b3038; --line: #2a2e35;
+    --fg: #eef0f3; --muted: #9aa1ab; --faint: #6e757f;
+    --green-ink: #5fdc96; --green-soft: #183a27; --purple-ink: #c3a8ff; --purple-soft: #2d2546;
+    --orange-soft: #3f2c10; --orange-ink: #ffb54d; --red-soft: #43201d; --red-ink: #ff8a80;
+    --card-grad: linear-gradient(180deg, #1e2126 0%, #191c20 100%);
+    --hi: inset 0 1px 0 rgba(255, 255, 255, .06);
+    --edge: 0 0 0 1px rgba(255, 255, 255, .04);
+    --shadow: var(--edge), 0 1px 2px rgba(0, 0, 0, .3), 0 10px 22px -8px rgba(0, 0, 0, .45);
+    --shadow-lift: var(--edge), 0 2px 4px rgba(0, 0, 0, .3), 0 18px 32px -10px rgba(0, 0, 0, .55);
+    --inset: inset 0 1px 2px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .03);
+    --press: inset 0 2px 5px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .04);
+    --sticker: #3a404a; --focus: #6fe3a0; --knob: #eef0f3;
+    --photo-bg: radial-gradient(110% 75% at 50% 28%, #2a2f36 0%, #1c2025 60%, #15181c 100%);
+    --sheet-shadow: var(--hi), 0 -10px 30px rgba(0, 0, 0, .4);
+    --dock-shadow: var(--hi), var(--edge), 0 2px 4px rgba(0, 0, 0, .25), 0 14px 30px -6px rgba(0, 0, 0, .5);
+    --seg-on-shadow: var(--hi), 0 1px 2px rgba(0, 0, 0, .35), 0 2px 6px -2px rgba(0, 0, 0, .4);
+    --photo-edge: inset 0 0 0 1px rgba(255, 255, 255, .05);
+    --thumb-edge: inset 0 0 0 1px rgba(255, 255, 255, .06);
+    color-scheme: dark;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. TEMA OSCURO forzado a mano (bloque B)
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] {
+  --bg: #111317; --bg-2: #0c0e11; --surface: #1a1d22; --surface-2: #22262c; --track: #2b3038; --line: #2a2e35;
+  --fg: #eef0f3; --muted: #9aa1ab; --faint: #6e757f;
+  --green-ink: #5fdc96; --green-soft: #183a27; --purple-ink: #c3a8ff; --purple-soft: #2d2546;
+  --orange-soft: #3f2c10; --orange-ink: #ffb54d; --red-soft: #43201d; --red-ink: #ff8a80;
+  --card-grad: linear-gradient(180deg, #1e2126 0%, #191c20 100%);
+  --hi: inset 0 1px 0 rgba(255, 255, 255, .06);
+  --edge: 0 0 0 1px rgba(255, 255, 255, .04);
+  --shadow: var(--edge), 0 1px 2px rgba(0, 0, 0, .3), 0 10px 22px -8px rgba(0, 0, 0, .45);
+  --shadow-lift: var(--edge), 0 2px 4px rgba(0, 0, 0, .3), 0 18px 32px -10px rgba(0, 0, 0, .55);
+  --inset: inset 0 1px 2px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .03);
+  --press: inset 0 2px 5px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .04);
+  --sticker: #3a404a; --focus: #6fe3a0; --knob: #eef0f3;
+  --photo-bg: radial-gradient(110% 75% at 50% 28%, #2a2f36 0%, #1c2025 60%, #15181c 100%);
+  --sheet-shadow: var(--hi), 0 -10px 30px rgba(0, 0, 0, .4);
+  --dock-shadow: var(--hi), var(--edge), 0 2px 4px rgba(0, 0, 0, .25), 0 14px 30px -6px rgba(0, 0, 0, .5);
+  --seg-on-shadow: var(--hi), 0 1px 2px rgba(0, 0, 0, .35), 0 2px 6px -2px rgba(0, 0, 0, .4);
+  --photo-edge: inset 0 0 0 1px rgba(255, 255, 255, .05);
+  --thumb-edge: inset 0 0 0 1px rgba(255, 255, 255, .06);
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------------------------
+   4. TOKENS INDEPENDIENTES DEL TEMA
+   Colores y materiales que en el prototipo estaban escritos a mano dentro de
+   los componentes y NO cambian entre claro y oscuro (por eso solo estan en
+   :root; el tema oscuro hereda). Los que dependen de --fg, --surface o --red
+   cambian solos porque usan var().
+   -------------------------------------------------------------------------- */
+:root {
+  /* 4.1 Boton primario (oscuro; en tema oscuro se vuelve claro porque usa --fg) */
+  --btn-grad: linear-gradient(180deg, color-mix(in srgb, var(--fg) 86%, #fff), var(--fg));
+  --btn-ink: var(--bg);
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 1px 2px rgba(20, 24, 30, .18), 0 4px 10px -4px rgba(20, 24, 30, .25);
+
+  /* 4.2 Boton verde */
+  --btn-green-top: #7be7a9;
+  --btn-green-ink: #05301a;
+  --btn-green-grad: linear-gradient(180deg, var(--btn-green-top), var(--green));
+  --btn-green-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 1px 2px rgba(23, 138, 72, .25), 0 4px 10px -4px rgba(23, 138, 72, .35);
+
+  /* 4.3 Boton "soft" (tarjeta pulsable) y "danger" */
+  --btn-soft-grad: var(--card-grad);
+  --btn-danger-ring: color-mix(in srgb, var(--red) 18%, transparent);
+  --btn-danger-shadow: inset 0 0 0 1px var(--btn-danger-ring);
+
+  /* 4.4 Hover "pegatina" (solo puntero fino) y pulsado */
+  --shadow-sticker: var(--hi), 3px 3px 0 var(--sticker);
+  --lift-hover: translate(-2px, -2px);
+  --press-move: translateY(1px);
+  --press-scale-chip: scale(.94);   /* chips, etiquetas de seleccion, miniaturas, adj-ver, adj-add, adj-x, visor-bar */
+  --press-scale-dock: scale(.92);
+  --press-scale-doc: scale(.97);
+
+  /* 4.5 Segmentado: opcion activa */
+  --seg-on-shadow: var(--hi), 0 1px 2px rgba(20, 24, 30, .10), 0 2px 6px -2px rgba(20, 24, 30, .12);
+
+  /* 4.6 Barras de salud (.hbar i, .thin i) y mini-barras */
+  --grad-orange-top: #ffc06a;
+  --grad-red-top: #ff9a90;
+  --grad-ok: linear-gradient(90deg, var(--green-2), var(--green));
+  --grad-warn: linear-gradient(90deg, var(--grad-orange-top), var(--orange));
+  --grad-bad: linear-gradient(90deg, var(--grad-red-top), var(--red));
+  --grad-info: linear-gradient(90deg, var(--purple-2), var(--purple));
+  --grad-ok-v: linear-gradient(180deg, var(--green-2), var(--green));
+  --grad-info-v: linear-gradient(180deg, var(--purple-2), var(--purple));
+  --grad-bad-v: linear-gradient(180deg, var(--grad-red-top), var(--red));
+  --bar-ink: #14181d;       /* texto del % dentro de la barra */
+  --bar-shine: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(0, 0, 0, .06);
+  --arc-stop-1: 0;          /* medidor: degradado verde -> naranja -> rojo, paradas */
+  --arc-stop-2: .55;
+  --arc-stop-3: .8;
+  --arc-stop-4: 1;
+
+  /* 4.7 Fotografia */
+  --photo-edge: inset 0 0 0 1px rgba(20, 24, 30, .035);
+  --thumb-edge: inset 0 0 0 1px rgba(20, 24, 30, .04);
+  --edit-bg: rgba(255, 255, 255, .92);   /* boton "Cambiar foto" (blanco en ambos temas) */
+  --edit-ink: #1c2026;
+  --edit-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(20, 24, 30, .12), 0 4px 10px -4px rgba(20, 24, 30, .18);
+  --edit-blur: 6px;
+
+  /* 4.8 Matricula, dock, avisos */
+  --plate-eu: #2251b8;      /* franja azul UE */
+  --plate-eu-ink: #fff;
+  --badge: #c4302a;         /* contador del dock */
+  --badge-ink: #fff;
+  --dock-bg: color-mix(in srgb, var(--surface) 84%, transparent);
+  --dock-blur: 14px;
+  --dock-shadow: var(--hi), var(--edge), 0 2px 4px rgba(20, 24, 30, .05), 0 14px 30px -6px rgba(20, 24, 30, .18);
+  --dock-add-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 4px rgba(23, 138, 72, .25), 0 6px 14px -4px rgba(23, 138, 72, .4);
+
+  /* 4.9 Hoja modal, toast, visor */
+  --scrim: rgba(15, 18, 22, .42);
+  --sheet-shadow: var(--hi), 0 -10px 30px rgba(20, 24, 30, .12);
+  --toast-shadow: 0 8px 24px -6px rgba(20, 24, 30, .35);
+  --visor-bg: rgba(10, 12, 16, .92);
+  --visor-ink: #fff;
+  --visor-btn-bg: rgba(255, 255, 255, .14);
+
+  /* 4.10 Interruptor, adjuntos, papeles */
+  --sw-knob-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+  --adj-x-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+  --doc-n-bg: rgba(10, 12, 16, .7);
+  --doc-n-ink: #fff;
+
+  /* 4.11 Grafico de Gastos: paleta del donut (en orden de uso) */
+  --chart-1: var(--green);
+  --chart-2: var(--purple);
+  --chart-3: var(--orange);
+  --chart-4: var(--faint);
+  --chart-5: var(--red);
+  --chart-6: var(--purple-2);
+  --chart-7: var(--green-2);
+  --chart-8: #6aa8d8;
+
+  /* 4.12 Colores de silueta que se pueden elegir (COLORS en el prototipo).
+     Se guardan como texto hexadecimal en los datos del vehiculo: la lista
+     real vive en dominio/tipos.js; esto es la referencia visual. */
+  --veh-color-1: #e9ecef;
+  --veh-color-2: #c9ced6;   /* por defecto en vehiculo nuevo */
+  --veh-color-3: #7d848e;
+  --veh-color-4: #2b2f36;
+  --veh-color-5: #9b1c24;
+  --veh-color-6: #3a6b8f;
+  --veh-color-7: #2f6b4f;
+  --veh-color-8: #d9a441;
+
+  /* 4.13 Silueta SVG (partes fijas) */
+  --sil-tire: #1a1d21;
+  --sil-rim: #9aa1aa;
+  --sil-hub: #5d636b;
+  --sil-glass: #23272d;
+  --sil-trim: #3a3f46;
+  --sil-frame: #2a2e34;
+  --sil-head-light: #f6e7b0;
+  --sil-tail-light: #e0473c;
+  --sil-moto-lamp: #e8e1c8;
+
+  /* 4.14 PDF del historial (jsPDF usa RGB; aqui el equivalente hexadecimal) */
+  --pdf-head: #2f6b4f;         /* rgb(47,107,79)  cabecera de tabla */
+  --pdf-head-ink: #fff;        /* 255 */
+  --pdf-ink: #1e2228;          /* rgb(30,34,40) */
+  --pdf-muted: #6e747c;        /* rgb(110,116,124) */
+  --pdf-rule: #dce0e4;         /* rgb(220,224,228) linea bajo el titulo */
+  --pdf-grid: #e2e5e9;         /* rgb(226,229,233) lineas de tabla */
+  --pdf-zebra: #f7f8f9;        /* rgb(247,248,249) filas alternas */
+  --pdf-foot: #8c929a;         /* rgb(140,146,154) pie */
+}
+
+/* --------------------------------------------------------------------------
+   5. RADIOS
+   -------------------------------------------------------------------------- */
+:root {
+  --r-lg: 18px;       /* tarjetas, gcard */
+  --r-md: 14px;       /* tiles, fotos, cajas del libro, kmrow, intv */
+  --r-sm: 10px;       /* campos, iconos, stats, adj, doc-img */
+  --r-btn: 12px;      /* botones, toast, big-ico */
+  --r-sheet: 20px;    /* esquinas superiores de la hoja */
+  --r-seg: 11px;      /* contenedor del segmentado */
+  --r-seg-btn: 8px;   /* opcion del segmentado */
+  --r-thumb: 9px;     /* miniatura de vehiculo, barra .thin */
+  --r-plate: 5px;     /* matricula */
+  --r-bar-mini: 4px;  /* mini-barras y cuadrito de leyenda */
+  --r-bar-chart: 5px; /* barras del grafico */
+  --r-visor-img: 8px; /* imagen del visor */
+  --r-pill: 999px;    /* chips, etiquetas, dock, interruptor, barras .hbar */
+  --r-round: 50%;     /* botones redondos, swatches, mando */
+}
+
+/* --------------------------------------------------------------------------
+   6. TIPOGRAFIA
+   Fuente servida desde la propia app (woff2, OFL): 400, 500 y 600.
+   Sin peticiones a Google en tiempo de uso.
+   -------------------------------------------------------------------------- */
+:root {
+  --f-ui: "Inter Tight", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: ui-monospace, "SF Mono", Consolas, monospace;   /* bastidor y poliza */
+
+  --fw-regular: 400;
+  --fw-medium: 500;      /* titulares: nunca mas de 500 */
+  --fw-semibold: 600;    /* solo: .yr, valores de barra, badge, tstats b, kmbox b, plate */
+
+  /* Tamanos */
+  --fs-body: 15px;       --lh-body: 1.45;
+  --fs-h1: 30px;         --lh-h1: 1.1;
+  --fs-h1-ficha: 24px;   /* h1 de la ficha del vehiculo */
+  --fs-h2: 19px;
+  --fs-h2-caps: 15px;    /* nombre en la lista de Vehiculos (mayusculas) */
+  --fs-h3: 16px;
+  --fs-big: 40px;        /* cifra grande .big y centro del medidor */
+  --fs-tile: 24px;       /* valor de tile .v */
+  --fs-tile-sm: 19px;    /* valor de tiles secundarios y "Ultimo trabajo" */
+  --fs-stat: 22px;       /* stats de portada */
+  --fs-when: 20px;       /* dia en el libro de mantenimiento */
+  --fs-kmbox: 18px;
+  --fs-tstat: 15px;
+  --fs-gname: 15px;
+  --fs-intv: 14.5px;
+  --fs-check: 14px;
+  --fs-sub: 13px;        /* .sub, .small, .tile .k, chips, labels, seg */
+  --fs-tag: 12.5px;      /* etiquetas, .meta, .doc-l, boton "Cambiar foto" */
+  --fs-xs: 12px;         /* stats span, matricula, chip "Copiar" de la poliza */
+  --fs-mini: 11.5px;     /* tareas, tstats span, adj-add, sub del tile Kilometros */
+  --fs-badge: 11px;      /* badge del dock, valor dentro de .hbar, doc-n, adj-x */
+  --fs-chart: 10px;      /* texto de los graficos */
+  --fs-plate-eu: 9px;
+
+  /* Interlineado y tracking */
+  --ls-tight: -.02em;    /* h1,h2,h3, .v, .stats b */
+  --ls-big: -.04em;      /* .big */
+  --ls-mono: .06em;      /* bastidor, poliza, matricula, anio del libro */
+  --ls-caps: .03em;      /* nombre en mayusculas de Vehiculos */
+  --lh-when: 1.2;
+}
+
+/* --------------------------------------------------------------------------
+   7. ESPACIADO Y DIMENSIONES
+   Escala usada por el prototipo. Valores sueltos fuera de escala (3, 5, 7,
+   9, 11, 13, 15) se mantienen literales en la especificacion del componente.
+   -------------------------------------------------------------------------- */
+:root {
+  --sp-2: 2px;  --sp-4: 4px;  --sp-6: 6px;  --sp-8: 8px;  --sp-10: 10px;
+  --sp-12: 12px; --sp-14: 14px; --sp-16: 16px; --sp-18: 18px; --sp-20: 20px;
+
+  /* Maquetacion */
+  --app-max: 440px;               /* columna movil */
+  --app-gutter: 16px;             /* margen lateral minimo (con zonas seguras) */
+  --app-pad-top: 14px;
+  --app-pad-bottom: 120px;        /* hueco para el dock */
+  --sheet-max: 480px;
+  --sheet-pad: 20px;
+  --sheet-gutter: 18px;
+  --dock-offset: 14px;            /* separacion del dock al borde inferior */
+  --toast-offset: 100px;          /* bottom del toast (sobre el dock) */
+  --toast-update-offset: 152px;   /* toast persistente de version nueva: encima del toast normal */
+  --garage-card-basis: 78%;       /* la siguiente tarjeta asoma */
+  --garage-add-basis: 44%;
+
+  /* Tamanos de control */
+  --tap: 44px;                    /* zona tactil minima */
+  --size-round: 44px;
+  --size-dock-btn: 54px;
+  --size-ico: 40px;
+  --size-big-ico: 46px;
+  --size-thumb-w: 64px;  --size-thumb-h: 44px;
+  --size-adj: 72px;
+  --size-adj-x: 24px;
+  --size-swatch: 32px;
+  --size-sw-w: 46px;  --size-sw-h: 28px;  --size-sw-knob: 22px;  --size-sw-travel: 18px;
+  --size-hbar: 22px;
+  --size-thin: 6px;
+  --size-mini-h: 48px;
+  --size-ping: 8px;
+  --size-badge: 18px;
+  --size-dot: 6px;                /* punto de las etiquetas de estado (.tag) */
+  --size-dot-due: 7px;            /* punto de «en 3 meses» (.due): 1 px mayor a proposito, como el prototipo */
+  --bw-dash: 1.5px;               /* borde fino: discontinuo de .drop, marco de .gadd y de la matricula */
+
+  /* Ampliacion invisible de zonas tactiles (pseudo-elemento ::after, no cambia el aspecto) */
+  --hit-swatch-grow: 6px;         /* 32 + 2x6 = 44 */
+  --hit-sw-grow: 8px;             /* 28 + 2x8 = 44 de alto (el ancho ya es 46) */
+  --hit-adj-x-grow: 10px;         /* 24 + 2x10 = 44 */
+  --hit-chip-x-grow: 2px;         /* ancho: +2 por lado; alto: 44 centrado */
+}
+
+/* --------------------------------------------------------------------------
+   8. MOVIMIENTO (referencia; el detalle vive en design/motion.md)
+   -------------------------------------------------------------------------- */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);     /* llegada suave (por defecto) */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* rebote: solo momentos con personalidad */
+
+  --d-control: .15s;     /* pulsado, sombra, fondo (con "ease") */
+  --d-fade: .2s;         /* visor, toast, fondo del segmentado, interruptor */
+  --d-fade-scrim: .25s;
+  --d-dot: .3s;          /* dock */
+  --d-sheet: .45s;
+  --d-pop: .5s;          /* mando del medidor, foto al pasar el raton */
+  --d-enter: .7s;        /* fadeUp, barras que brotan */
+  --d-bar: .9s;          /* barras de salud */
+  --d-arc: 1.3s;         /* arco del medidor */
+
+  --stagger-step: .08s;  /* retraso = var(--i) * paso + base; --i con tope 8 */
+  --stagger-base: .05s;
+  --stagger-max: 8;
+
+  /* Anadidos por motion.md 1.2 (literales del prototipo) */
+  --enter-dist: 20px;       /* fadeUp (L264) */
+  --sheet-dist: 40px;       /* sheetUp (L238) */
+  --delay-bar: .2s;         /* .hbar i y arco del medidor */
+  --delay-bar-thin: .3s;    /* .thin i */
+  --delay-knob: 1.2s;       /* mando del medidor */
+  --delay-bars-base: .2s;   /* .mini span: base + i x paso */
+  --delay-bars-step: .04s;
+  --delay-chart-base: .15s; /* .chart rect.bar (mismo paso .04s) */
+  --toast-hold: 2400;       /* ms, para JS (setTimeout del toast) */
+  --d-sheet-out: .25s;      /* [PROPUESTA, desactivada] cierre de hoja */
+  --d-fade-out: .2s;        /* [PROPUESTA, desactivada] cierre de scrim, toast y visor */
+}
+
+/* --------------------------------------------------------------------------
+   9. CAPAS (z-index)
+   -------------------------------------------------------------------------- */
+:root {
+  --z-photo-img: 1;
+  --z-photo-over: 2;
+  --z-dock: 8;
+  --z-scrim: 20;
+  --z-toast: 30;
+  --z-visor: 40;
+}
