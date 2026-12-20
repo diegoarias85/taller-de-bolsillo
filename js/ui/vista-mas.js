@@ -61,7 +61,9 @@ export function vMas() {
     <button class="li carousel" data-act="exportar"><span class="ico">${ic("save")}</span><span>Guardar copia en un archivo</span><span class="muted">›</span></button>
     <label class="li carousel" for="imp-file"><span class="ico">${ic("upload")}</span><span>Restaurar desde una copia</span><span class="muted">›</span></label>
    </div><input id="imp-file" type="file" accept=".json,application/json" class="so"></section>
-  <section class="card"><h2>Próximamente</h2><ul class="muted lista-pts stack g4 mt-8"><li>Repostajes y consumo real</li></ul></section>
+  <section class="card"><div class="list">
+   <button class="li carousel" data-act="novedades"><span class="ico">${ic("doc")}</span><span>Novedades de la app</span><span class="muted">›</span></button>
+  </div></section>
   <p class="small muted version-app">Taller de Bolsillo · ${extra.version ? `<span class="num">${/^V\d+$/.test(extra.version) ? extra.version : "versión " + extra.version.slice(0, 7)}</span>` : "versión sin instalar"}</p>`;
 }
 

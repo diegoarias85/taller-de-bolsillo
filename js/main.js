@@ -24,6 +24,7 @@ import { exportar, importar } from "./ui/hoja-copia.js";
 import { formServidor, parchearHojaServidor } from "./ui/hoja-servidor.js";
 import { mostrarBienvenidaSiToca } from "./ui/hoja-bienvenida.js";
 import { cerrarIntro } from "./ui/intro.js";
+import { verNovedades, novedadesTrasActualizar } from "./ui/novedades.js";
 
 /* ---------- Tema (se recuerda entre sesiones y actualiza theme-color) ---------- */
 const COLOR_TEMA = { light: "#eceef1", dark: "#111317" };
@@ -127,7 +128,7 @@ async function registrarSW() {
   if (!("serviceWorker" in navigator)) return;
   try {
     const reg = await navigator.serviceWorker.register("./sw.js", { type: "module", scope: "./" });
-    const hayNueva = () => toastVersionNueva(actualizarApp);
+    const hayNueva = () => toastVersionNueva(actualizarApp, () => verNovedades({ pendiente: true, alActualizar: actualizarApp }));
     if (reg.waiting && navigator.serviceWorker.controller) hayNueva();
     reg.addEventListener("updatefound", () => {
       const w = reg.installing;
@@ -175,7 +176,7 @@ const ACCIONES = {
   "copiar-poliza": () => copiar(V(st.vid)?.seguro?.poliza, "Nº de póliza copiado"),
   recambios: buscarRecambios, itv: formItv,
   foto: formFoto, nuevo: () => formVehiculo(), editar: () => formVehiculo(V(st.vid)),
-  tema: alternarTema, servidor: formServidor, instalar
+  tema: alternarTema, servidor: formServidor, instalar, novedades: () => verNovedades()
 };
 
 document.addEventListener("click", async e => {
@@ -235,6 +236,7 @@ cambios.addEventListener("cambio", e => {
   finally { await cerrarIntro(); }      // la portada hace su fade-up al irse la entrada
   mostrarBienvenidaSiToca();
   iniciarSync();
+  novedadesTrasActualizar({ hayDatos: () => ctx.db.vehicles.length > 0, hojaAbierta: sheetAbierta }).catch(() => {});
   try {
     const n = await modNotif();
     await (n?.comprobarYNotificar ?? n?.default?.comprobarYNotificar)?.("apertura");

@@ -309,7 +309,7 @@ const quitarMeta = (o) => {
 /**
  * Genera la copia completa en formato v3 (legible por el prototipo y por esta app), con las fotos como data URL.
  * Anota `ultimaCopia` = hoy. La UI solo tiene que descargar el blob con ese nombre.
- * @returns {{nombre: string, blob: Blob, omitidas: number}}  `omitidas` = fotos que no se pudieron incluir (aún no descargadas del servidor y sin red): la UI debe avisar. nombre = taller-de-bolsillo_AAAA-MM-DD.json
+ * @returns {{nombre: string, blob: Blob, omitidas: number}}  `omitidas` = fotos que no se pudieron incluir (aún no descargadas del servidor y sin red): la UI debe avisar. nombre = «Copia Taller de Bolsillo DD-MM-AAAA HH.MM.json»
  */
 export async function exportar() {
   const hoy = hoyISO();
@@ -347,5 +347,7 @@ export async function exportar() {
 
   await guardarAjuste("ultimaCopia", hoy);
   emitir("ajustes", "ultimaCopia", "editar");
-  return { nombre: `taller-de-bolsillo_${hoy}.json`, blob, omitidas };
+  const t = new Date(), dd = n => String(n).padStart(2, "0");
+  const nombre = `Copia Taller de Bolsillo ${dd(t.getDate())}-${dd(t.getMonth() + 1)}-${t.getFullYear()} ${dd(t.getHours())}.${dd(t.getMinutes())}.json`;
+  return { nombre, blob, omitidas };
 }

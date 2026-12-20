@@ -9,8 +9,8 @@
 import { comprobarYNotificar, mostrarAviso } from "./js/notificaciones/index.js";
 
 /* >>> PRECACHE (generado por tools/lista_precache.py: no editar a mano) */
-const VERSION = "9b43f965573c";
-const NUMERO = "V010";
+const VERSION = "f33b857b0211";
+const NUMERO = "V011";
 const PRECACHE = [
   "./",
   "./css/app.css",
@@ -64,6 +64,7 @@ const PRECACHE = [
   "./js/ui/hoja-vehiculo.js",
   "./js/ui/iconos.js",
   "./js/ui/intro.js",
+  "./js/ui/novedades.js",
   "./js/ui/opcionales.js",
   "./js/ui/puente.js",
   "./js/ui/render.js",
@@ -77,6 +78,7 @@ const PRECACHE = [
   "./js/ui/vista-talleres.js",
   "./js/ui/vistas-inicio.js",
   "./manifest.webmanifest",
+  "./novedades.json",
   "./vendor/jspdf-2.5.1.umd.min.js",
   "./vendor/jspdf-autotable-3.8.2.min.js",
 ];
@@ -127,6 +129,11 @@ self.addEventListener("fetch", (e) => {
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/_/")) return; // el servidor de casa: SIEMPRE red
   if (url.pathname.endsWith("/ca.crt") || url.pathname.includes("/tools/")) return; // certificado de la CA: nunca index.html
   if (req.headers.has("range")) return;
+  // Novedades: primero la red, para que la versión instalada lea las de la versión nueva antes de aplicarla
+  if (url.pathname.endsWith("/novedades.json")) {
+    e.respondWith(fetch(req).catch(async () => (await (await caches.open(CACHE)).match(abs("./novedades.json"))) || Response.error()));
+    return;
+  }
 
   e.respondWith(
     (async () => {

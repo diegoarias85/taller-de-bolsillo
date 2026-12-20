@@ -148,14 +148,16 @@ export function toast(t) {
 }
 
 /** Toast persistente de «Hay una versión nueva» con acción «Actualizar» (componentes.md 2.4) */
-export function toastVersionNueva(alActualizar) {
+export function toastVersionNueva(alActualizar, alVerNovedades) {
   if (document.querySelector(".toast-act")) return;
   const el = document.createElement("div");
   el.className = "toast toast-act";
   el.setAttribute("role", "status");
   el.dataset.persist = "";
-  el.innerHTML = `<span>Hay una versión nueva</span><button class="chip" type="button" data-act="actualizar">Actualizar</button>`;
-  const b = el.querySelector("button");
+  el.innerHTML = `<span>Hay una versión nueva</span>${alVerNovedades ? `<button class="chip" type="button" data-nov>Novedades</button>` : ""}<button class="chip" type="button" data-actualizar>Actualizar</button>`;
+  const b = el.querySelector("[data-actualizar]");
   b.onclick = () => { b.disabled = true; b.textContent = "Actualizando…"; alActualizar(); };
+  const n = el.querySelector("[data-nov]");
+  if (n) n.onclick = () => alVerNovedades();
   document.body.append(el);
 }

@@ -1,0 +1,51 @@
+[
+  {
+    "numero": "V011",
+    "fecha": "2026-12-20",
+    "cambios": [
+      "Cuando llega una versión nueva, el aviso tiene un botón «Novedades» para ver qué cambia antes de actualizar.",
+      "En Ajustes › «Novedades de la app» puedes consultar los cambios de cada versión.",
+      "Las copias de seguridad se guardan con un nombre fácil de reconocer, con la fecha y la hora: «Copia Taller de Bolsillo 20-12-2026 18.30».",
+      "Ajustes ya no muestra la sección «Próximamente»."
+    ]
+  },
+  {
+    "numero": "V010",
+    "cambios": [
+      "En «Nuevo mantenimiento» cada trabajo lleva su icono.",
+      "En Componentes hay 18 iconos para elegir, entre ellos bujía, motor y correa.",
+      "Al escribir el nombre de un componente nuevo, la app propone un icono según el nombre."
+    ]
+  },
+  {
+    "numero": "V009",
+    "cambios": ["Ajustes muestra el número de versión desde la primera vez que lo abres tras actualizar."]
+  },
+  {
+    "numero": "V008",
+    "cambios": [
+      "Iconos nuevos en el menú de abajo: inicio, vehículos, avisos y ajustes.",
+      "Cada tipo de mantenimiento tiene su propio icono: aceite, combustible, habitáculo, equilibrado, correa, embrague y revisión."
+    ]
+  },
+  {
+    "numero": "V007",
+    "cambios": ["Icono nuevo de la app.", "Iconos nuevos para frenos y para Ajustes."]
+  },
+  {
+    "numero": "V006",
+    "cambios": [{ "txt": "En el libro se marca lo que aún está pendiente de enviar al servidor.", "casa": true }]
+  },
+  {
+    "numero": "V005",
+    "cambios": ["Gastos se ha movido dentro de Ajustes."]
+  },
+  {
+    "numero": "V004",
+    "cambios": ["Ajustes está ahora en el menú de abajo."]
+  },
+  {
+    "numero": "V002",
+    "cambios": ["Cada vehículo puede tener sus propios componentes, como bujías o alternador, con aviso de cuándo toca cambiarlos."]
+  }
+]

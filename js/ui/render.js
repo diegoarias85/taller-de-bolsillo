@@ -120,7 +120,7 @@ const TOPE_EXTRA_MS = 300;
 const conTope = p => Promise.race([p, new Promise(r => setTimeout(() => r(null), TOPE_EXTRA_MS))]);
 
 /* Versión de la app = la del service worker que controla la página (hash del contenido, la misma que sw.js) */
-function versionApp() {
+export function versionApp() {
   const sw = navigator.serviceWorker?.controller;
   if (!sw) return Promise.resolve(null);
   return new Promise(ok => {
