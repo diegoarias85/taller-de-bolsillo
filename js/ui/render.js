@@ -130,10 +130,27 @@ function versionApp() {
   });
 }
 
+/* Si la versión no llega a tiempo (SW recién actualizado o lento), se sigue esperando en segundo plano
+   y Ajustes se repinta en cuanto llega, en vez de quedarse en «versión sin instalar» */
+let esperandoVersion = false;
+function versionEnSegundoPlano() {
+  if (esperandoVersion) return;
+  esperandoVersion = true;
+  const fijar = v => {
+    if (!v || extra.version) return;
+    extra.version = v;
+    if (st.view === "mas") pedirRender("silencioso");
+  };
+  const preguntar = () => versionApp().then(fijar).catch(() => {});
+  if (navigator.serviceWorker?.controller) preguntar();
+  navigator.serviceWorker?.addEventListener("controllerchange", preguntar);
+}
+
 let reintentoNotif = false;
 async function cargarExtra() {
   extra.instalable = !!ctx.instalable;
   if (!extra.version) extra.version = await conTope(versionApp().catch(() => null));
+  if (!extra.version) versionEnSegundoPlano();
   const [n, s] = await Promise.all([
     conTope((async () => { const m = await modNotif(); return m ? await (m.estado ?? m.default?.estado)?.() : null; })().catch(() => null)),
     conTope((async () => { const m = await modSync(); return m ? await (m.estado ?? m.default?.estado)?.() : null; })().catch(() => null)),

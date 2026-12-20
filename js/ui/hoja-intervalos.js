@@ -11,7 +11,16 @@ import { sheet, sheetHead, closeSheet, confirmar, toast } from "./capas.js";
 import { guardando } from "./errores.js";
 import { pedirRender } from "./render.js";
 
-const ICONOS = ["wrench", "gear", "drop", "wind", "brake", "tire", "battery", "check", "key"];
+const ICONOS = { wrench: "Llave", bujia: "Bujía", motor: "Motor", correa: "Correa", aceite: "Aceite", drop: "Líquido",
+  surtidor: "Combustible", wind: "Aire", ventilador: "Ventilador", brake: "Freno", tire: "Rueda", equilibrado: "Equilibrado",
+  embrague: "Embrague", battery: "Batería", gear: "Engranaje", revision: "Revisión", check: "Visto", key: "Llave de contacto" };
+/* Icono que se propone al escribir el nombre de un componente nuevo (hasta que se elija uno a mano) */
+const PISTAS = [[/buj[ií]a|calentador/i, "bujia"], [/correa|cadena|distribuci/i, "correa"], [/aceite/i, "aceite"],
+  [/embrague/i, "embrague"], [/bater[ií]a|alternador|arranque/i, "battery"], [/freno|pastilla|disco/i, "brake"],
+  [/neum[aá]tico|rueda|amortiguador|r[oó]tula|silentblock|suspensi/i, "tire"], [/combustible|gasolina|di[eé]sel|inyector/i, "surtidor"],
+  [/aire acondicionado|climatizaci|ventilador/i, "ventilador"], [/filtro|aire/i, "wind"],
+  [/anticongelante|refrigerante|l[ií]quido|bomba de agua|escobilla/i, "drop"], [/motor|part[ií]culas|turbo/i, "motor"]];
+const pista = nombre => PISTAS.find(([re]) => re.test(nombre))?.[1] || null;
 const SUGERENCIAS = ["Bujías", "Alternador", "Amortiguadores", "Correa auxiliar", "Bomba de agua", "Anticongelante",
   "Aceite de caja de cambios", "Discos de freno", "Pastillas de freno", "Escobillas", "Líquido de dirección",
   "Recarga del aire acondicionado", "Cadena de distribución", "Kit de embrague", "Calentadores", "Filtro de partículas",
@@ -27,7 +36,7 @@ function cajaExtra(v, t, o = {}) {
    <div class="intv-h"><span class="intv-ic">${ic(icSel)}</span>
     ${nuevo ? `<label class="intv-nom">Nombre<input data-k="nombre" list="dl-comp" maxlength="40" autocomplete="off" placeholder="Ej. Bujías" required></label>` : `<b>${esc(t)}</b>`}
     <button type="button" class="round sm intv-del" aria-label="Quitar ${nuevo ? "este componente" : esc(t)}">${ic("x", 1.9)}</button></div>
-   <div class="ic-pick" role="radiogroup" aria-label="Icono">${ICONOS.map(n => `<input type="radio" name="ic-${id}" id="ic-${id}-${n}" value="${n}" ${n === icSel ? "checked" : ""}><label for="ic-${id}-${n}" aria-label="Icono ${n}">${ic(n)}</label>`).join("")}</div>
+   <div class="ic-pick" role="radiogroup" aria-label="Icono">${Object.entries(ICONOS).map(([n, nom]) => `<input type="radio" name="ic-${id}" id="ic-${id}-${n}" value="${n}" ${n === icSel ? "checked" : ""}><label for="ic-${id}-${n}" aria-label="Icono ${nom}" title="${nom}">${ic(n)}</label>`).join("")}</div>
    <div class="grid2"><label>Cada (km)<input inputmode="numeric" autocomplete="off" data-k="km" value="${o.km || ""}" placeholder="—"></label>
     <label>o cada (meses)<input inputmode="numeric" autocomplete="off" data-k="m" value="${o.m || ""}" placeholder="—"></label></div>
    ${lib ? `<p class="small muted">Último cambio en el libro: ${fmtD(lib.fecha)}${lib.km != null ? " · " + num(lib.km) + " km" : ""}. Se cuenta desde ahí.</p>` : `<p class="small muted field-h">¿Cuándo se cambió por última vez? Si no lo sabes, déjalo vacío y apúntalo en el libro cuando lo cambies.</p>
@@ -37,7 +46,11 @@ function cajaExtra(v, t, o = {}) {
 }
 
 function activarExtra(box) {
-  box.querySelectorAll(".ic-pick input").forEach(r => r.onchange = () => { box.querySelector(".intv-ic").innerHTML = ic(r.value); });
+  let aMano = false;
+  const poner = n => { const r = box.querySelector(`.ic-pick input[value="${n}"]`); if (r) r.checked = true; box.querySelector(".intv-ic").innerHTML = ic(n); };
+  box.querySelectorAll(".ic-pick input").forEach(r => r.onchange = () => { aMano = true; poner(r.value); });
+  const nom = box.querySelector('[data-k="nombre"]');
+  if (nom) nom.addEventListener("input", () => { if (!aMano) poner(pista(nom.value) || "wrench"); });
   const del = box.querySelector(".intv-del");
   if (box.hasAttribute("data-nuevo")) del.onclick = () => box.remove();
   else confirmar(del, "Pulsa otra vez para quitarlo", () => { box.remove(); toast("Se quitará al guardar. Los registros del libro se conservan"); });

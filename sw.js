@@ -9,8 +9,8 @@
 import { comprobarYNotificar, mostrarAviso } from "./js/notificaciones/index.js";
 
 /* >>> PRECACHE (generado por tools/lista_precache.py: no editar a mano) */
-const VERSION = "f60bd426a660";
-const NUMERO = "V008";
+const VERSION = "9b43f965573c";
+const NUMERO = "V010";
 const PRECACHE = [
   "./",
   "./css/app.css",

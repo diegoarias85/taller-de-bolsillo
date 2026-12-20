@@ -384,6 +384,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1} /* QA C19
 .ic-pick input:checked+label{background:var(--green-soft);color:var(--green-ink);box-shadow:var(--inset)}
 .ic-pick input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
 .picks label.pick-propio{border:1px dashed var(--muted)}
+.picks label{display:inline-flex;align-items:center;gap:6px}
+.picks label svg{width:16px;height:16px;flex:none}
 .comp-sin{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:var(--r-md);background:var(--surface-2);box-shadow:var(--inset);text-align:left;color:inherit;font:inherit;cursor:pointer}
 /* Libro: entrada que aún no ha llegado al servidor de casa */
 .meta .envio{display:inline-flex;align-items:center;gap:3px;font-weight:var(--fw-medium)}

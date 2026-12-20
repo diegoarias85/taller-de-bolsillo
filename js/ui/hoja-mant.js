@@ -3,7 +3,8 @@ import * as registros from "../datos/registros.js";
 import * as fotosApi from "../datos/fotos.js";
 import { st, ctx, ahora } from "./estado.js";
 import { $, $$, esc, leerNumero } from "./util.js";
-import { num, TIPOS, V, tiposDe, kmEstimado, kmHoy, chequeoKm, hoyISO, talleres } from "./puente.js";
+import { ic } from "./iconos.js";
+import { num, TIPOS, V, tiposDe, icTipo,kmEstimado, kmHoy, chequeoKm, hoyISO, talleres } from "./puente.js";
 import { sheet, sheetHead, closeSheet, confirmar, toast } from "./capas.js";
 import { guardando } from "./errores.js";
 import { adjuntos } from "./adjuntos.js";
@@ -16,7 +17,7 @@ import { pedirRender } from "./render.js";
 function picks(vid, tareas) {
   const v = V(vid), ts = v ? tiposDe(v) : Object.keys(TIPOS);
   const todas = [...ts, ...tareas.filter(t => !ts.includes(t))];
-  return todas.map((t, i) => `<input type="checkbox" id="tk${i}" value="${esc(t)}" ${tareas.includes(t) ? "checked" : ""}><label for="tk${i}"${TIPOS[t] ? "" : ' class="pick-propio"'}>${esc(t)}</label>`).join("");
+  return todas.map((t, i) => `<input type="checkbox" id="tk${i}" value="${esc(t)}" ${tareas.includes(t) ? "checked" : ""}><label for="tk${i}"${TIPOS[t] ? "" : ' class="pick-propio"'}>${ic(icTipo(v, t), 1.9)}${esc(t)}</label>`).join("");
 }
 
 export function formMant(rec) {
