@@ -1,23 +1,12 @@
-<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<!-- Taller de Bolsillo: techo de coche sobre «tb» (aprobado por Diego el 20-12-2026) -->
 <defs>
- <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="256"><stop offset="0" stop-color="#4bd486"></stop><stop offset="1" stop-color="#1f9e55"></stop></linearGradient>
- <radialGradient id="luz" cx="128" cy="0" r="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".22"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></radialGradient>
- <mask id="boca" maskUnits="userSpaceOnUse" x="-60" y="-60" width="260" height="120">
-  <rect x="-60" y="-60" width="260" height="120" fill="#fff"></rect>
-  <rect x="2" y="-11" width="40" height="22" fill="#000"></rect><circle cx="2" cy="0" r="11" fill="#000"></circle>
- </mask>
+ <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="256"><stop offset="0" stop-color="#4bd486"/><stop offset="1" stop-color="#1f9e55"/></linearGradient>
+ <radialGradient id="luz" cx="128" cy="0" r="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 </defs>
-<rect width="256" height="256" rx="56" fill="url(#g)"></rect><rect width="256" height="256" rx="56" fill="url(#luz)"></rect>
-<g transform="translate(194 62) rotate(-45)" fill="#fff">
- <g mask="url(#boca)"><circle r="30"></circle><rect x="-150" y="-12" width="150" height="24" rx="12"></rect></g>
+<rect width="256" height="256" rx="56" fill="url(#g)"/><rect width="256" height="256" rx="56" fill="url(#luz)"/>
+<g transform="translate(-2 2)" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M58 128C58 113 67 105 81 103L93 101C103 86 117 78 134 78H146C162 78 174 87 184 101C197 103 206 110 206 124V128"/>
+ <path d="M104 112V160Q104 174 118 174M92 128H116M140 106V174"/><circle cx="162" cy="152" r="22"/>
 </g>
-<g transform="translate(122 154) scale(.94) translate(-128 -142)"><g fill="#fff" stroke="url(#g)" stroke-width="9" stroke-linejoin="round">
- <rect x="68" y="168" width="30" height="34" rx="9"></rect><rect x="158" y="168" width="30" height="34" rx="9"></rect>
- <path d="M98 82h60q11 0 15 10l13 30h8q8 0 8 8v0q0 6-6 6h-1q6 4 6 12v24q0 10-10 10H65q-10 0-10-10v-24q0-8 6-12h-1q-6 0-6-6v0q0-8 8-8h8l13-30q4-10 15-10z"></path>
-</g>
-<g fill="url(#g)">
- <path d="M103 94h50q5 0 7 5l9 21H87l9-21q2-5 7-5z"></path>
- <circle cx="82" cy="150" r="10"></circle><circle cx="174" cy="150" r="10"></circle>
- <rect x="106" y="155" width="44" height="9" rx="4.5"></rect>
-</g></g>
 </svg>
