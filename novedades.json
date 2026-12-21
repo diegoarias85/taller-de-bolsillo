@@ -1,5 +1,13 @@
 [
   {
+    "numero": "V013",
+    "fecha": "2026-12-21",
+    "cambios": [
+      "Al pulsar «Novedades» en el aviso de versión nueva, el aviso se quita para no tapar la lista de cambios.",
+      "Después de pulsar «Actualizar ahora», el aviso de versión nueva ya no vuelve a salir."
+    ]
+  },
+  {
     "numero": "V012",
     "fecha": "2026-12-20",
     "cambios": [

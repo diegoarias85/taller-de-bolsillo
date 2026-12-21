@@ -128,7 +128,15 @@ async function registrarSW() {
   if (!("serviceWorker" in navigator)) return;
   try {
     const reg = await navigator.serviceWorker.register("./sw.js", { type: "module", scope: "./" });
-    const hayNueva = () => toastVersionNueva(actualizarApp, () => verNovedades({ pendiente: true, alActualizar: actualizarApp }));
+    /* Ya actualizando: no se vuelve a ofrecer (el SW nuevo puede avisar otra vez antes de recargar).
+       Al abrir las novedades se quita el aviso: la hoja ya trae su propio «Actualizar ahora» y el aviso la tapaba. */
+    const hayNueva = () => {
+      if (pidiendoActualizar) return;
+      toastVersionNueva(actualizarApp, () => {
+        document.querySelector(".toast-act")?.remove();
+        verNovedades({ pendiente: true, alActualizar: actualizarApp });
+      });
+    };
     if (reg.waiting && navigator.serviceWorker.controller) hayNueva();
     reg.addEventListener("updatefound", () => {
       const w = reg.installing;
