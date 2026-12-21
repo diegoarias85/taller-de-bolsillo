@@ -7,25 +7,29 @@ import { ic } from "./iconos.js";
 import { silueta } from "./silueta.js";
 import { foto } from "./componentes.js";
 import { U } from "./fotos-ui.js";
-import { COLORS, V } from "./puente.js";
+import { COLORS, V, partesVehiculo } from "./puente.js";
 import { sheet, sheetHead, closeSheet, confirmar, toast } from "./capas.js";
 import { guardando, TXT_SIN_ESPACIO } from "./errores.js";
 import { go } from "./ruta.js";
 import { pedirRender } from "./render.js";
+import { rueda } from "./rueda-color.js";
 
 const msgFoto = e => e?.code === "sin-espacio" ? TXT_SIN_ESPACIO : "No se ha podido leer esa imagen";
 
 export function formVehiculo(v) {
   const n = !v;
-  v = v || { nombre: "", modelo: "", anio: "", matricula: "", bastidor: "", combustible: "", km: 0, color: COLORS[1], tipo: "coche", itv: "", seguro: { cia: "", vence: "", poliza: "" }, neumatico: "", fotoId: null };
+  v = v || { nombre: "", marca: "", modelo: "", version: "", anio: "", matricula: "", bastidor: "", combustible: "", km: 0, color: COLORS[1], tipo: "coche", itv: "", seguro: { cia: "", vence: "", poliza: "" }, neumatico: "", fotoId: null };
   const tmp = { fotoId: v.fotoId, url: U(v.fotoId), fotoRecorte: v.fotoRecorte, fotoPropia: v.fotoPropia, color: v.color, tipo: v.tipo, subida: null };
+  const propio = !!v.color && !COLORS.includes(v.color);      // color elegido en la rueda
+  const pv = partesVehiculo(v);
   sheet(`${sheetHead(n ? "Nuevo vehículo" : "Editar vehículo")}
   <form id="f-veh">
    <div class="drop"><div class="photo" id="pv-photo"></div>
     <label class="btn soft con-ico" for="fv-foto"><span class="ico-s">${ic("cam")}</span>Elegir foto</label>
     <input id="fv-foto" type="file" accept="image/*" class="so">
     <p class="muted small">Una foto tuya o una imagen del modelo. Las de fondo transparente (PNG) quedan mejor.</p></div>
-   <div class="grid2"><label>Nombre<input id="fv-n" required maxlength="80" value="${esc(v.nombre)}" placeholder="Ej. Mazda CX-5"></label><label>Modelo / versión<input id="fv-m" maxlength="80" value="${esc(v.modelo)}" placeholder="Ej. 2.2 Skyactiv-D"></label></div>
+   <div class="grid2"><label>Marca<input id="fv-ma" required maxlength="40" value="${esc(pv.marca)}" placeholder="Ej. Mazda" autocapitalize="words"></label><label>Modelo<input id="fv-m" maxlength="40" value="${esc(pv.modelo)}" placeholder="Ej. CX-5" autocapitalize="words"></label></div>
+   <label>Versión<input id="fv-ve" maxlength="80" value="${esc(pv.version)}" placeholder="Ej. 2.2 Skyactiv-D 150 CV"></label>
    <div class="grid2"><label>Matrícula<input id="fv-p" required maxlength="20" value="${esc(v.matricula)}" placeholder="0000 XXX"></label><label>Año<input id="fv-a" type="number" inputmode="numeric" min="1900" max="2100" value="${esc(v.anio)}" placeholder="2018"></label></div>
    <label>Nº de bastidor (VIN)<input id="fv-vin" class="vin" value="${esc(v.bastidor)}" maxlength="17" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="17 caracteres, figura en el permiso de circulación"></label>
    <div class="grid2"><label>Tipo<select id="fv-t">${[["coche", "Turismo"], ["suv", "SUV / todoterreno"], ["furgoneta", "Furgoneta"], ["moto", "Moto"]].map(([k, l]) => `<option value="${esc(k)}" ${k === v.tipo ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
@@ -33,7 +37,9 @@ export function formVehiculo(v) {
    <div class="grid2"><label>Kilómetros<input id="fv-k" inputmode="numeric" autocomplete="off" value="${esc(v.km)}"></label><label>Neumático<input id="fv-ne" maxlength="40" value="${esc(v.neumatico)}" placeholder="225/45 R17"></label></div>
    <div class="grid2"><label>Próxima ITV<input id="fv-i" type="date" value="${esc(v.itv || "")}"></label><label>Seguro vence<input id="fv-sv" type="date" value="${esc(v.seguro?.vence || "")}"></label></div>
    <div class="grid2"><label>Compañía de seguro<input id="fv-sc" maxlength="80" value="${esc(v.seguro?.cia)}" placeholder="Ej. Mapfre"></label><label>Nº de póliza<input id="fv-sp" class="vin" maxlength="40" value="${esc(v.seguro?.poliza)}" autocomplete="off" spellcheck="false" placeholder="Ej. 0123456789"></label></div>
-   <div><p class="small muted field-h">Color (para la silueta si no hay foto)</p><div class="swatches">${COLORS.map((c, i) => `<input type="radio" name="col" id="col${i}" value="${esc(c)}" ${c === v.color ? "checked" : ""}><label for="col${i}" style="background:${esc(c)}" aria-label="${["Blanco", "Gris plata", "Gris oscuro", "Negro", "Rojo", "Azul", "Verde", "Amarillo mostaza"][i] || `Color ${i + 1}`}"></label>`).join("")}</div></div>
+   <div><p class="small muted field-h">Color (para la silueta si no hay foto)</p><div class="swatches">${COLORS.map((c, i) => `<input type="radio" name="col" id="col${i}" value="${esc(c)}" ${c === v.color ? "checked" : ""}><label for="col${i}" style="background:${esc(c)}" aria-label="${["Blanco", "Gris plata", "Gris oscuro", "Negro", "Rojo", "Azul", "Verde", "Amarillo mostaza"][i] || `Color ${i + 1}`}"></label>`).join("")}
+    <input type="radio" name="col" id="col-x" value="${esc(propio ? v.color : "")}" ${propio ? "checked" : ""}><label for="col-x" class="sw-propio"><span class="sw-dot"${propio ? ` style="background:${esc(v.color)}"` : ""}></span>Elige tu color</label></div>
+    <div id="fv-rueda" class="rueda-caja"${propio ? "" : " hidden"}></div></div>
    <button class="btn green" type="submit">${n ? "Añadir vehículo" : "Guardar cambios"}</button>
    ${n ? "" : `<button class="btn danger" type="button" id="fv-del">Eliminar vehículo</button>`}
   </form>`);
@@ -50,7 +56,24 @@ export function formVehiculo(v) {
     } catch (err) { toast(msgFoto(err)); }
   };
   $("#fv-t").onchange = e => { tmp.tipo = e.target.value; prev(); };
-  $$('input[name="col"]').forEach(r => r.onchange = () => { tmp.color = r.value; prev(); });
+  /* «Elige tu color»: abre la rueda; cada movimiento cambia el color de la silueta al momento */
+  const radioX = $("#col-x"), caja = $("#fv-rueda");
+  let ruedaLista = false;
+  const abrirRueda = () => {
+    caja.hidden = false;
+    if (!ruedaLista) {
+      ruedaLista = true;
+      rueda(caja, radioX.value || tmp.color || "#3a6b8f", col => {
+        radioX.value = col; radioX.checked = true; tmp.color = col;
+        $(".sw-propio .sw-dot").style.background = col; prev();
+      });
+    }
+  };
+  if (propio) abrirRueda();
+  $$('input[name="col"]').forEach(r => r.onchange = () => {
+    if (r === radioX) { abrirRueda(); if (r.value) { tmp.color = r.value; prev(); } return; }
+    caja.hidden = true; tmp.color = r.value; prev();
+  });
   const del = $("#fv-del");
   if (del) confirmar(del, "Pulsa otra vez para eliminarlo con su historial", async () => {
     const r = await guardando(() => vehiculos.eliminar(v.id));
@@ -63,7 +86,8 @@ export function formVehiculo(v) {
     if (Number.isNaN(kmN)) { toast("Escribe los kilómetros solo con números, por ejemplo 120.500"); $("#fv-k").focus(); return; }
     /* Si cambian los km, vehiculos.guardar anota la lectura de hoy (kmFecha y kmLog), como el prototipo */
     const campos = {
-      nombre: $("#fv-n").value.trim(), modelo: $("#fv-m").value.trim(), matricula: $("#fv-p").value.trim().toUpperCase(),
+      marca: $("#fv-ma").value.trim(), modelo: $("#fv-m").value.trim(), version: $("#fv-ve").value.trim(),
+      nombre: [$("#fv-ma").value.trim(), $("#fv-m").value.trim()].filter(Boolean).join(" ").slice(0, 80), matricula: $("#fv-p").value.trim().toUpperCase(),
       bastidor: $("#fv-vin").value.replace(/\s+/g, "").toUpperCase(), anio: $("#fv-a").value, tipo: tmp.tipo, combustible: $("#fv-c").value,
       km: kmN, neumatico: $("#fv-ne").value.trim(), itv: $("#fv-i").value, color: tmp.color
     };

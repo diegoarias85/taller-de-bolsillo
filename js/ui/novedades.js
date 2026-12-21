@@ -46,7 +46,7 @@ export async function verNovedades({ pendiente = false, alActualizar } = {}) {
       titulo = "Qué trae la versión nueva";
     } else {
       elegidas = actual ? lista.filter(n => numeroDe(n.numero) <= actual) : lista;
-      elegidas = elegidas.slice(0, 6);
+      elegidas = elegidas.filter(n => textos(n).length).slice(0, 6);   // las que no tienen nada que enseñar aquí no cuentan
     }
   }
   const cuerpo = elegidas.map(bloque).join("") ||

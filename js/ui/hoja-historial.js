@@ -2,7 +2,7 @@
    Mismo diseño de PDF que el prototipo (L1086-1110). Colores = tokens --pdf-* en RGB. */
 import { ctx, st } from "./estado.js";
 import { $, esc } from "./util.js";
-import { num, V, fmtKm, fmtD, fmtDate, eur, coste, kmFecha, hoyISO } from "./puente.js";
+import { num, V, partesVehiculo, fmtKm, fmtD, fmtDate, eur, coste, kmFecha, hoyISO } from "./puente.js";
 import { sheet, sheetHead, toast } from "./capas.js";
 import { guardarArchivo } from "./archivos.js";
 
@@ -46,7 +46,7 @@ async function crearHistorial(v, { costes, vin }) {
   const recs = ctx.db.records.filter(r => r.vid === v.id && !r.tareas.includes("Compra")).sort((a, b) => b.fecha.localeCompare(a.fecha));
   const W = 210, M = 16; let y = 24;
   doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.setTextColor(30, 34, 40); doc.text("Historial de mantenimiento", M, y);
-  y += 9; doc.setFontSize(13); doc.text(t([v.nombre, v.modelo].filter(Boolean).join(" · ")), M, y);
+  y += 9; doc.setFontSize(13); doc.text(t([v.nombre, partesVehiculo(v).version].filter(Boolean).join(" · ")), M, y);
   y += 4; doc.setDrawColor(220, 224, 228); doc.line(M, y, W - M, y);
   const fk = kmFecha(v);
   const datos = [["Matrícula", v.matricula], vin && v.bastidor && ["Nº de bastidor", v.bastidor], v.anio && ["Año", v.anio], v.combustible && ["Combustible", v.combustible],

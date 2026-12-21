@@ -1,5 +1,14 @@
 [
   {
+    "numero": "V012",
+    "fecha": "2026-12-20",
+    "cambios": [
+      "Al editar un vehículo, el botón «Elige tu color» abre una rueda de colores, como la de las bombillas de colores, para elegir cualquier color y su brillo.",
+      "Marca, modelo y versión del vehículo se apuntan por separado. El nombre del vehículo se forma con la marca y el modelo.",
+      "«Novedades de la app» enseña siempre las últimas seis versiones con cambios."
+    ]
+  },
+  {
     "numero": "V011",
     "fecha": "2026-12-20",
     "cambios": [

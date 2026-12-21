@@ -14,6 +14,16 @@ export const { cuenta, coste, intervalo, mismo, icR, gastoMes, gastoAnio, extras
 const D = () => ctx.db, H = () => ctx.hoy;
 
 export const V = id => D().vehicles.find(v => v.id === id);
+
+/* Marca, modelo y versión de un vehículo. Desde la V012 se guardan por separado (marca, modelo, version) y
+   el nombre es «Marca Modelo». En los vehículos de antes no hay `marca`: el nombre era «Marca Modelo» y en
+   `modelo` estaba la versión (p. ej. nombre «Mazda CX-5», modelo «2.2 Skyactiv-D»). */
+export function partesVehiculo(v) {
+  if (!v) return { marca: "", modelo: "", version: "" };
+  if (v.marca) return { marca: v.marca, modelo: v.modelo || "", version: v.version || "" };
+  const [marca = "", ...resto] = String(v.nombre || "").trim().split(/\s+/);
+  return { marca, modelo: resto.join(" "), version: v.modelo || "" };
+}
 export const days = s => F.dias(s, H());
 export const hoyISO = () => F.hoyISO(H());
 

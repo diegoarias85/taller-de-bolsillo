@@ -9,7 +9,7 @@ import { ITV_RESULTADOS, citaItv } from "../dominio/calculos.js";
 import { extra } from "./vista-mas.js";
 import { num, plural,
   TIPOS, DOCS, fmtKm, eur, fmtD, fmtDate, tiempo, restoTxt, cadaTxt, d, V, days, coste, icR,
-  planes, plan, legales, salud, estado, kmEstimado, kmHoy, ritmo, kmMes, intervalo, extrasDe
+  planes, plan, legales, salud, estado, kmEstimado, kmHoy, ritmo, kmMes, intervalo, extrasDe, partesVehiculo
 } from "./puente.js";
 
 export function vVehiculo() {
@@ -18,10 +18,11 @@ export function vVehiculo() {
   const sinDatos = extrasDe(v).filter(([t]) => !ps.some(p => p.tipo === t));   // componentes propios aún sin último cambio
   const recs = ctx.db.records.filter(r => r.vid === v.id).sort((a, b) => b.fecha.localeCompare(a.fecha));
   const total = recs.reduce((a, r) => a + coste(r), 0);
-  const faltan = [!v.bastidor && "nº de bastidor", !v.modelo && "modelo", !v.anio && "año", !v.combustible && "combustible", !v.itv && "ITV", !v.seguro?.vence && "seguro", !v.seguro?.poliza && "nº de póliza"].filter(Boolean);
+  const pv = partesVehiculo(v);
+  const faltan = [!v.bastidor && "nº de bastidor", !pv.modelo && "modelo", !pv.version && "versión", !v.anio && "año", !v.combustible && "combustible", !v.itv && "ITV", !v.seguro?.vence && "seguro", !v.seguro?.poliza && "nº de póliza"].filter(Boolean);
   let yPrev = null;
   return `<header class="head"><button class="round" data-go="vehiculos" aria-label="Volver a vehículos">${ic("back", 1.9)}</button>
-   <div style="flex:1;min-width:0"><h1 class="h1-ficha">${esc(v.nombre)}</h1><p class="sub">${[v.modelo, v.anio, v.combustible].filter(Boolean).map(esc).join(" · ") || "Faltan datos del vehículo"}</p></div>
+   <div style="flex:1;min-width:0"><h1 class="h1-ficha">${esc(v.nombre)}</h1><p class="sub">${[pv.version, v.anio, v.combustible].filter(Boolean).map(esc).join(" · ") || "Faltan datos del vehículo"}</p></div>
    <button class="round" data-act="editar" aria-label="Editar vehículo">${ic("dots")}</button></header>
   <section class="card" style="padding:10px">
    <div class="photo" style="aspect-ratio:4/3">${foto(v)}<div class="over">${tag(estado(v))}</div>

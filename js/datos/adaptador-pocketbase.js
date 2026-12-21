@@ -44,7 +44,7 @@ const mensajeDe = async (r, defecto) => {
 /* local -> servidor (sin los campos de sincronización, que se añaden aparte) */
 const A = {
   vehiculos: (v) => ({
-    nombre: v.nombre ?? "", modelo: v.modelo ?? "", anio: String(v.anio ?? ""), matricula: v.matricula ?? "", bastidor: v.bastidor ?? "",
+    nombre: v.nombre ?? "", marca: v.marca ?? "", modelo: v.modelo ?? "", version: v.version ?? "", anio: String(v.anio ?? ""), matricula: v.matricula ?? "", bastidor: v.bastidor ?? "",
     combustible: v.combustible ?? "", km: Number(v.km) || 0, km_fecha: v.kmFecha || "", km_pospuesto: v.kmPospuesto || "", color: v.color || "",
     tipo: v.tipo || "coche", itv: v.itv || "", seguro: v.seguro || {}, neumatico: v.neumatico ?? "", foto_id: v.fotoId || "",
     foto_recorte: !!v.fotoRecorte, foto_propia: !!v.fotoPropia, foto_quitada: !!v.fotoQuitada, foto_v: Number(v.fotoV) || 0,
@@ -67,6 +67,7 @@ const B = {
       km: s.km, color: s.color, tipo: s.tipo, itv: s.itv, seguro: s.seguro && typeof s.seguro === "object" ? s.seguro : { cia: "", vence: "" },
       neumatico: s.neumatico, fotoId: s.foto_id || null, fotoRecorte: !!s.foto_recorte, orden: s.orden,
     };
+    if (s.marca) { v.marca = s.marca; v.version = s.version || ""; }   // vehículos de la V012 en adelante (ver partesVehiculo)
     if (s.km_fecha) v.kmFecha = s.km_fecha;
     if (s.km_pospuesto) v.kmPospuesto = s.km_pospuesto;
     if (s.foto_propia) v.fotoPropia = true;

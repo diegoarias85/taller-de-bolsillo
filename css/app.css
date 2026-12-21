@@ -384,6 +384,20 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1} /* QA C19
 .ic-pick input:checked+label{background:var(--green-soft);color:var(--green-ink);box-shadow:var(--inset)}
 .ic-pick input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
 .picks label.pick-propio{border:1px dashed var(--muted)}
+/* «Elige tu color» y la rueda de color del vehículo */
+.swatches label.sw-propio{width:auto;height:var(--size-swatch);display:inline-flex;align-items:center;gap:8px;padding:0 12px 0 4px;border-radius:var(--r-pill);background:var(--card-grad);color:var(--fg);font-size:var(--fs-sub)}
+.sw-dot{width:calc(var(--size-swatch) - 14px);height:calc(var(--size-swatch) - 14px);border-radius:50%;flex:none;background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red);box-shadow:0 0 0 1px var(--line)}
+.rueda-caja{display:grid;justify-items:center;gap:12px;margin-top:12px;padding:14px;border-radius:var(--r-md);background:var(--surface-2);box-shadow:var(--inset)}
+.rueda-caja[hidden]{display:none}
+.rueda{position:relative;width:min(220px,70vw);aspect-ratio:1;border-radius:50%;touch-action:none;cursor:crosshair;
+  background:radial-gradient(closest-side,#fff,rgba(255,255,255,0)),conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red);box-shadow:var(--shadow)}
+.rueda:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.rueda-osc{position:absolute;inset:0;border-radius:50%;background:#000;pointer-events:none}
+.rueda-pomo{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none}
+.rueda-brillo{width:min(220px,70vw);display:grid;gap:6px;font-size:var(--fs-sub);color:var(--muted)}
+.rueda-brillo input{width:100%;height:14px;border-radius:7px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,#000,var(--tope,#fff));box-shadow:0 0 0 1px var(--line)}
+.rueda-brillo input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.rueda-brillo input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--line)}
 .toast.toast-act{gap:8px}
 .toast-act span{flex:1}
 .nov h3{margin:0 0 6px;font-size:var(--fs-body,1rem)}
