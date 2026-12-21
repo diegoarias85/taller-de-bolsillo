@@ -1,4 +1,4 @@
-/* Capas: hoja modal, visor de fotos y toasts.
+/* Capas: hoja modal, visor de fotos, panel a pantalla completa (tutorial) y toasts.
    El botón atrás de Android cierra primero el visor y después la hoja: cada capa abierta añade una
    entrada al historial (misma URL) y se retira con history.back() al cerrarla desde la interfaz.
    Los cierres son instantáneos (sin animación), como el prototipo. */
@@ -31,12 +31,13 @@ function soltar(porAtras) {
 addEventListener("popstate", () => {
   if (ignorarPop) { const r = ignorarPop; ignorarPop = null; r(); return; }
   if (document.querySelector(".visor")) { cerrarVisor({ porAtras: true }); return; }
+  if (panelAbierto()) { cerrarPanel({ porAtras: true }); return; }
   if (sheetAbierta()) closeSheet({ porAtras: true });
 });
 
-/* Con una hoja o el visor abiertos, lo de detrás no recibe foco ni lectura (inert); con el visor, tampoco la hoja */
+/* Con una hoja, el panel o el visor abiertos, lo de detrás no recibe foco ni lectura (inert); con el visor, tampoco la hoja */
 function actualizarInert() {
-  const hoja = !!$("#layer").innerHTML, vis = !!document.querySelector(".visor");
+  const hoja = !!$("#layer").innerHTML, vis = !!document.querySelector(".visor") || panelAbierto();
   $("#app")?.toggleAttribute("inert", hoja || vis);
   $("#dock")?.toggleAttribute("inert", hoja || vis);
   $("#layer")?.toggleAttribute("inert", vis);
@@ -132,6 +133,37 @@ export function cerrarVisor({ porAtras = false } = {}) {
   actualizarInert();
   els.forEach(x => { const a = x._antes; a?.isConnected && a.focus?.(); });
   soltar(porAtras);
+}
+
+/* ---------- Panel a pantalla completa (tutorial) ---------- */
+let panelEl = null, panelFin = null, panelFoco = null, panelSel = null;
+export const panelAbierto = () => !!panelEl;
+
+/** Pone `el` como capa modal a pantalla completa. `alCerrar` se llama al cerrarla, con el historial ya asentado
+    (así puede abrir una hoja justo después). */
+export function panel(el, alCerrar) {
+  if (panelEl) return;
+  panelEl = el; panelFin = alCerrar || null;
+  panelFoco = document.activeElement; panelSel = selectorDe(panelFoco);
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  empujar();
+  document.body.append(el);
+  actualizarInert();
+}
+
+export async function cerrarPanel({ porAtras = false } = {}) {
+  if (!panelEl) return;
+  const fin = panelFin;
+  panelEl.remove();
+  panelEl = panelFin = null;
+  actualizarInert();
+  if (panelFoco?.isConnected) panelFoco.focus({ preventScroll: true });
+  else if (panelSel) document.querySelector(panelSel)?.focus({ preventScroll: true });
+  panelFoco = panelSel = null;
+  soltar(porAtras);
+  if (!porAtras) await espera;
+  fin?.();
 }
 
 /* ---------- Toasts ---------- */

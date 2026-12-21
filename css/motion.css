@@ -102,6 +102,18 @@ html.intro #app *,html.intro #app,html.intro #dock,html.intro #dock *{animation-
 @media (max-width:340px){.intro-dial{zoom:.88}}
 @media (max-height:460px){.intro-dial{zoom:.62}.intro-t{margin-top:10px}#intro{padding-bottom:env(safe-area-inset-bottom)}}
 
+/* --- tutorial de bienvenida (js/ui/tutorial.js): tarjetas y texto con llegada suave; rebote solo en iconos y datos que «aparecen» --- */
+.tuto{animation:fade var(--d-fade) ease backwards}
+.tuto-puntos i{transition:width .35s var(--ease-out),background .35s var(--ease-out),opacity .35s var(--ease-out)}
+.tuto-dib>*,.tuto-dib .li,.tuto-txt>*{animation:fadeUp .6s var(--ease-out) backwards;animation-delay:calc(.05s + var(--i,0) * .09s)}
+.tuto-txt h2{--i:1}
+.tuto-txt p{--i:2}
+.tuto-sat,.tuto-datos div{animation:tutoPop .5s var(--ease-pop) backwards;animation-delay:calc(.15s + var(--i,0) * .09s)}
+.tuto-dib .hbar i{animation:grow var(--d-bar) var(--ease-out) .35s backwards}
+.tuto-dock .add::after{animation:tutoAro 2.4s var(--ease-out) infinite}
+@keyframes tutoPop{from{opacity:0;transform:scale(.4)}}
+@keyframes tutoAro{0%{opacity:.8;transform:scale(.9)}70%,100%{opacity:0;transform:scale(1.35)}}
+
 /* --- movimiento reducido (obligatorio) --- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

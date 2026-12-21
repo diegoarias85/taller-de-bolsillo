@@ -407,3 +407,53 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1} /* QA C19
 /* Libro: entrada que aún no ha llegado al servidor de casa */
 .meta .envio{display:inline-flex;align-items:center;gap:3px;font-weight:var(--fw-medium)}
 .meta .envio svg{width:13px;height:13px}
+
+/* Tutorial de bienvenida (js/ui/tutorial.js; el movimiento, en motion.css) */
+.tuto{position:fixed;inset:0;z-index:calc(var(--z-visor) + 5);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(180deg,var(--bg),var(--bg-2));color:var(--fg);
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(var(--app-gutter),env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(var(--app-gutter),env(safe-area-inset-left,0px))}
+.tuto>*{width:100%;max-width:var(--app-max);margin-inline:auto}
+.tuto-top{display:flex;justify-content:space-between;align-items:center;min-height:var(--tap)}
+.tuto-cuerpo{overflow:hidden auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:center;gap:28px;padding:12px 4px}
+.tuto-dib{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:center;min-height:270px}
+.tuto-txt{display:grid;gap:10px;text-align:center;justify-items:center}
+.tuto-txt h2{font-size:var(--fs-h1);line-height:var(--lh-h1)}
+.tuto-txt h2:focus{outline:none}
+.tuto-txt p{color:var(--muted);max-width:36ch;text-wrap:pretty}
+.tuto-pie{display:grid;gap:18px;padding-top:12px}
+.tuto-puntos{display:flex;justify-content:center;gap:8px}
+.tuto-puntos i{width:8px;height:8px;border-radius:var(--r-pill);background:var(--faint);opacity:.55}
+.tuto-puntos i.on{width:24px;background:var(--green);opacity:1}
+.tuto-bot{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.tuto-bot .btn{min-height:48px}
+.tuto-bot .btn[hidden]+.btn{grid-column:1/-1}
+/* Mientras está abierto, el aviso de versión nueva espera: taparía los botones */
+body:has(.tuto) .toast-act{visibility:hidden}
+/* Dibujos (decorativos) */
+.tuto-dib .list .li{padding-block:10px}
+.tuto-dib .row .row{gap:8px}
+.tuto-coche svg{display:block;width:88%;height:auto;margin:0 auto}
+.tuto-hola{position:relative;display:grid;place-items:center;min-height:270px}
+.tuto-hola::before{content:"";position:absolute;width:290px;height:290px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--green) 26%,transparent),transparent)}
+.tuto-hola .tuto-coche{position:relative;width:100%}
+.tuto-sat{position:absolute;width:52px;height:52px;background:var(--card-grad);box-shadow:var(--hi),var(--shadow);color:var(--green-ink);border-radius:var(--r-md)}
+.tuto-sat svg{width:26px;height:26px}
+.tuto-sat.s0{left:10%;top:22px}.tuto-sat.s1{right:12%;top:8px}.tuto-sat.s2{left:22%;bottom:4px}.tuto-sat.s3{right:18%;bottom:10px}
+.tuto-datos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tuto-datos div{background:var(--surface-2);box-shadow:var(--inset);border-radius:var(--r-sm);padding:8px 10px;display:grid}
+.tuto-datos span{font-size:var(--fs-xs);color:var(--muted)}
+.tuto-datos b{font-weight:var(--fw-medium)}
+.tuto-pick{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-pill);padding:7px 12px;font-size:var(--fs-sub);background:var(--card-grad);box-shadow:var(--hi),var(--shadow)}
+.tuto-pick svg{width:16px;height:16px}
+.tuto-pick.on{background:var(--green-soft);color:var(--green-ink);font-weight:var(--fw-medium);box-shadow:var(--inset)}
+.tuto-dock{justify-self:center;display:flex;gap:8px;padding:8px;margin-top:14px;border-radius:var(--r-pill);background:var(--surface);box-shadow:var(--dock-shadow)}
+.tuto-dock span{width:var(--size-dock-btn);height:var(--size-dock-btn);border-radius:50%;display:grid;place-items:center;background:var(--surface-2);box-shadow:var(--inset);color:var(--muted)}
+.tuto-dock svg{width:22px;height:22px}
+.tuto-dock .add{position:relative;background:var(--btn-green-grad);color:var(--btn-green-ink);box-shadow:var(--dock-add-shadow)}
+.tuto-dock .add::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid var(--green)}
+.tuto-aviso{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px}
+.tuto-duo .tile{display:grid;gap:8px}
+.tuto-duo b{font-weight:var(--fw-medium);font-size:var(--fs-sub)}
+/* Pantallas estrechas, bajas y móvil en horizontal (dibujo a un lado y texto al otro) */
+@media (max-width:359px){.tuto-dock{gap:4px;padding:6px;--size-dock-btn:46px}}
+@media (max-height:640px){.tuto-cuerpo{gap:14px;padding-block:4px}.tuto-dib{min-height:0;zoom:.8}.tuto-hola{min-height:230px}.tuto-pie{gap:12px}}
+@media (max-height:460px) and (min-width:560px){.tuto>*{max-width:760px}.tuto-cuerpo{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:center}.tuto-dib{zoom:.7}}

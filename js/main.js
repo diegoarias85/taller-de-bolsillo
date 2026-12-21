@@ -6,7 +6,7 @@ import * as ajustes from "./datos/ajustes.js";
 import { st, ctx, ahora } from "./ui/estado.js";
 import { $, $$ } from "./ui/util.js";
 import { V, talleres } from "./ui/puente.js";
-import { toast, closeSheet, sheetAbierta, cerrarVisor, visor, toastVersionNueva } from "./ui/capas.js";
+import { toast, closeSheet, sheetAbierta, cerrarVisor, cerrarPanel, panelAbierto, visor, toastVersionNueva } from "./ui/capas.js";
 import { pedirRender, alRenderizar } from "./ui/render.js";
 import { iniciarRutas, go, leerHash } from "./ui/ruta.js";
 import { urlsDe, invalidarUrls } from "./ui/fotos-ui.js";
@@ -23,6 +23,7 @@ import { formTaller } from "./ui/hoja-taller.js";
 import { exportar, importar } from "./ui/hoja-copia.js";
 import { formServidor, parchearHojaServidor } from "./ui/hoja-servidor.js";
 import { mostrarBienvenidaSiToca } from "./ui/hoja-bienvenida.js";
+import { verTutorial } from "./ui/tutorial.js";
 import { cerrarIntro } from "./ui/intro.js";
 import { verNovedades, novedadesTrasActualizar } from "./ui/novedades.js";
 
@@ -146,6 +147,7 @@ async function registrarSW() {
       if (e.data?.tipo === "VERSION_NUEVA") hayNueva();
       /* Pulsar una notificación con la app abierta: el SW pide ir a la ruta del aviso (#/vehiculo/…, #/avisos, #/inicio) */
       if (e.data?.tipo === "NAVEGAR" && typeof e.data.hash === "string" && e.data.hash.startsWith("#/")) {
+        if (panelAbierto()) return;           // con el tutorial abierto no se cambia de pantalla por detrás
         cerrarVisor(); closeSheet();
         const { view, vid } = leerHash(e.data.hash);
         go(view, vid);
@@ -184,7 +186,7 @@ const ACCIONES = {
   "copiar-poliza": () => copiar(V(st.vid)?.seguro?.poliza, "Nº de póliza copiado"),
   recambios: buscarRecambios, itv: formItv,
   foto: formFoto, nuevo: () => formVehiculo(), editar: () => formVehiculo(V(st.vid)),
-  tema: alternarTema, servidor: formServidor, instalar, novedades: () => verNovedades()
+  tema: alternarTema, servidor: formServidor, instalar, novedades: () => verNovedades(), tutorial: () => verTutorial()
 };
 
 document.addEventListener("click", async e => {
@@ -219,7 +221,7 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (document.querySelector(".visor")) cerrarVisor(); else if (sheetAbierta()) closeSheet();
+  if (document.querySelector(".visor")) cerrarVisor(); else if (panelAbierto()) cerrarPanel(); else if (sheetAbierta()) closeSheet();
 });
 
 /* ---------- La fecha «hoy» se recalcula cuando la app vuelve a primer plano en otro día ---------- */
@@ -244,7 +246,7 @@ cambios.addEventListener("cambio", e => {
   finally { await cerrarIntro(); }      // la portada hace su fade-up al irse la entrada
   mostrarBienvenidaSiToca();
   iniciarSync();
-  novedadesTrasActualizar({ hayDatos: () => ctx.db.vehicles.length > 0, hojaAbierta: sheetAbierta }).catch(() => {});
+  novedadesTrasActualizar({ hayDatos: () => ctx.db.vehicles.length > 0, hojaAbierta: () => sheetAbierta() || panelAbierto() }).catch(() => {});
   try {
     const n = await modNotif();
     await (n?.comprobarYNotificar ?? n?.default?.comprobarYNotificar)?.("apertura");

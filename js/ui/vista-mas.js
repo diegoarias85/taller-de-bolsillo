@@ -62,6 +62,7 @@ export function vMas() {
     <label class="li carousel" for="imp-file"><span class="ico">${ic("upload")}</span><span>Restaurar desde una copia</span><span class="muted">›</span></label>
    </div><input id="imp-file" type="file" accept=".json,application/json" class="so"></section>
   <section class="card"><div class="list">
+   <button class="li carousel" data-act="tutorial"><span class="ico">${ic("car")}</span><span>Ver el tutorial</span><span class="muted">›</span></button>
    <button class="li carousel" data-act="novedades"><span class="ico">${ic("doc")}</span><span>Novedades de la app</span><span class="muted">›</span></button>
   </div></section>
   <p class="small muted version-app">Taller de Bolsillo · ${extra.version ? `<span class="num">${/^V\d+$/.test(extra.version) ? extra.version : "versión " + extra.version.slice(0, 7)}</span>` : "versión sin instalar"}</p>`;

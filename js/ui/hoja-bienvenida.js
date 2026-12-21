@@ -1,9 +1,9 @@
-/* Hoja de bienvenida del primer arranque sin datos: tres caminos para empezar. */
+/* Primer arranque sin datos: el tutorial y, al terminarlo o saltarlo, la hoja de bienvenida con los caminos para empezar. */
 import * as copia from "../datos/copia.js";
 import * as ajustes from "../datos/ajustes.js";
 import { ctx } from "./estado.js";
 import { ic } from "./iconos.js";
-import { sheet, sheetHead, closeSheet, toast } from "./capas.js";
+import { sheet, sheetHead, closeSheet, sheetAbierta, toast } from "./capas.js";
 import { guardando } from "./errores.js";
 import { importar } from "./hoja-copia.js";
 import { formServidor } from "./hoja-servidor.js";
@@ -14,8 +14,9 @@ import { invalidarUrls } from "./fotos-ui.js";
 import { formVehiculo } from "./hoja-vehiculo.js";
 import { hayDatosIniciales } from "../datos/copia.js";
 import { PUBLICA } from "../config.js";
+import { verTutorial } from "./tutorial.js";
 
-/** Ajuste local (no se sincroniza): ya se enseñó la bienvenida */
+/** Ajuste local (no se sincroniza): ya se enseñaron el tutorial y la bienvenida */
 const CLAVE = "bienvenidaVista";
 
 export async function mostrarBienvenidaSiToca() {
@@ -23,8 +24,11 @@ export async function mostrarBienvenidaSiToca() {
   let vista = false;
   try { vista = !!await ajustes.obtener(CLAVE); } catch (_) { /* si no se puede leer, se enseña */ }
   if (vista) return;
-  try { await ajustes.guardar(CLAVE, true); } catch (_) { /* no es crítico */ }
-  formBienvenida();
+  /* Se apunta al terminar o saltar el tutorial: si se cierra la app a medias, la próxima vez vuelve a salir */
+  verTutorial({ fin: "Entrar en la app", alCerrar: async () => {
+    try { await ajustes.guardar(CLAVE, true); } catch (_) { /* no es crítico */ }
+    if (!ctx.db.vehicles.length && !sheetAbierta()) formBienvenida();
+  } });
 }
 
 export async function formBienvenida() {
