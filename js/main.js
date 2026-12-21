@@ -125,14 +125,31 @@ async function actualizarApp() {
   setTimeout(() => location.reload(), 3000);        // por si el nuevo service worker ya había tomado el control
 }
 
+/* Hash de la versión de un service worker; null si no contesta en 2 s (en la duda, se avisa) */
+function versionDe(sw) {
+  if (!sw) return Promise.resolve(null);
+  return new Promise(ok => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = e => ok(e.data?.version || null);
+    setTimeout(() => ok(null), 2000);
+    sw.postMessage({ tipo: "VERSION?" }, [ch.port2]);
+  });
+}
+
 async function registrarSW() {
   if (!("serviceWorker" in navigator)) return;
   try {
     const reg = await navigator.serviceWorker.register("./sw.js", { type: "module", scope: "./" });
     /* Ya actualizando: no se vuelve a ofrecer (el SW nuevo puede avisar otra vez antes de recargar).
+       Tras recargar, el navegador puede instalar otra vez la MISMA versión: se activa sin avisar (y sin recargar).
        Al abrir las novedades se quita el aviso: la hoja ya trae su propio «Actualizar ahora» y el aviso la tapaba. */
-    const hayNueva = () => {
+    const hayNueva = async () => {
       if (pidiendoActualizar) return;
+      const nuevo = reg.waiting || reg.installing;
+      if (!nuevo) return;                                // ya se ha activado: no queda nada que ofrecer
+      const [suya, actual] = await Promise.all([versionDe(nuevo), versionDe(navigator.serviceWorker.controller)]);
+      if (pidiendoActualizar) return;
+      if (suya && suya === actual) { nuevo.postMessage({ tipo: "SKIP_WAITING" }); return; }
       toastVersionNueva(actualizarApp, () => {
         document.querySelector(".toast-act")?.remove();
         verNovedades({ pendiente: true, alActualizar: actualizarApp });

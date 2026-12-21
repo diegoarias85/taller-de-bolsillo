@@ -1,5 +1,12 @@
 [
   {
+    "numero": "V015",
+    "fecha": "2026-12-21",
+    "cambios": [
+      "El aviso de versión nueva ya no vuelve a salir cuando la app acaba de actualizarse."
+    ]
+  },
+  {
     "numero": "V014",
     "fecha": "2026-12-21",
     "cambios": [
