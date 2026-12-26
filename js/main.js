@@ -95,6 +95,8 @@ async function instalar() {
 }
 
 /* ---------- Notificaciones ---------- */
+const TXT_BLOQUEADAS = "El móvil las tiene bloqueadas: Ajustes › Aplicaciones › Taller de Bolsillo › Notificaciones";
+
 async function cambiarNotificaciones(sw) {
   const n = await modNotif();
   const sub = $("#not-sub");
@@ -105,7 +107,7 @@ async function cambiarNotificaciones(sw) {
       if (sub) sub.textContent = "Esperando tu respuesta…";
       const r = await (n.activar ?? n.default?.activar)();
       toast(r?.ok !== false ? "Notificaciones activadas"
-        : r.motivo === "denegado" ? "El móvil las tiene bloqueadas: Ajustes › Aplicaciones › Taller de Bolsillo › Notificaciones"
+        : r.motivo === "denegado" ? TXT_BLOQUEADAS
         : "No se han activado las notificaciones");
     } else {
       await (n.desactivar ?? n.default?.desactivar)();
@@ -113,6 +115,25 @@ async function cambiarNotificaciones(sw) {
     }
   } catch (e) { console.warn("[taller] notificaciones", e); }
   pedirRender("silencioso");             // vuelve a leer notificaciones.estado(): activadas, apagadas o bloqueadas
+}
+
+/* Aviso de prueba: no mira los vehículos ni toca lo ya avisado (avisosEnviados) */
+async function enviarAvisoPrueba() {
+  const n = await modNotif();
+  const permiso = typeof Notification === "undefined" ? "no-soportado" : Notification.permission;
+  if (!n || permiso === "no-soportado") { toast("Las notificaciones no están disponibles"); return; }
+  if (permiso !== "granted") {
+    toast(permiso === "denied" ? TXT_BLOQUEADAS : "Activa primero las notificaciones, en la fila de arriba");
+    return;
+  }
+  let ok = false;
+  try {
+    ok = await (n.mostrarAviso ?? n.default?.mostrarAviso)({
+      titulo: "Taller de Bolsillo · aviso de prueba", cuerpo: "Así te llegarán los avisos de tus vehículos",
+      tag: "prueba-" + Date.now(), url: "#/mas"        // tag distinto cada vez: si se repitiera, Android lo cambiaría sin sonar
+    });
+  } catch (e) { console.warn("[taller] aviso de prueba", e); }
+  toast(ok ? "Aviso de prueba enviado" : "No se ha podido enviar el aviso");
 }
 
 /* ---------- Service worker y versión nueva ---------- */
@@ -203,7 +224,7 @@ const ACCIONES = {
   "copiar-poliza": () => copiar(V(st.vid)?.seguro?.poliza, "Nº de póliza copiado"),
   recambios: buscarRecambios, itv: formItv,
   foto: formFoto, nuevo: () => formVehiculo(), editar: () => formVehiculo(V(st.vid)),
-  tema: alternarTema, servidor: formServidor, instalar, novedades: () => verNovedades(), tutorial: () => verTutorial()
+  tema: alternarTema, servidor: formServidor, instalar, novedades: () => verNovedades(), tutorial: () => verTutorial(), "aviso-prueba": enviarAvisoPrueba
 };
 
 document.addEventListener("click", async e => {

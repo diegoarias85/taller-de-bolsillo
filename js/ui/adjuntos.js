@@ -5,12 +5,16 @@ import { ic } from "./iconos.js";
 import { U, precargar } from "./fotos-ui.js";
 import { visor, toast } from "./capas.js";
 import { TXT_SIN_ESPACIO } from "./errores.js";
+import { HAY_CAMARA, conCamara } from "./elegir-foto.js";
 
 export async function adjuntos(box, input, ids, onChange) {
+  conCamara(input);
   await precargar(ids);
   const pinta = () => {
     box.innerHTML = ids.map((id, i) => `<div class="adj-it"><button type="button" class="adj-ver" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${U(id) || ""}" alt=""></button><button type="button" class="adj-x" data-x="${i}" aria-label="Quitar foto ${i + 1}">${ic("x", 2.4)}</button></div>`).join("")
-      + `<label class="adj-add" for="${input.id}"><span class="ico-s w20">${ic("cam")}</span><span>${ids.length ? "Otra" : "Añadir foto"}</span></label>`;
+      + (HAY_CAMARA
+        ? `<label class="adj-add" for="${input.id}-cam"><span class="ico-s w20">${ic("cam")}</span><span>Hacer foto</span></label><label class="adj-add" for="${input.id}"><span class="ico-s w20">${ic("imagen")}</span><span>Elegir foto</span></label>`
+        : `<label class="adj-add" for="${input.id}"><span class="ico-s w20">${ic("cam")}</span><span>${ids.length ? "Otra" : "Añadir foto"}</span></label>`);
     box.querySelectorAll(".adj-ver").forEach(b => b.onclick = () => {
       const i = +b.dataset.i;
       const pares = ids.map((id, k) => [k, U(id)]).filter(p => p[1]);

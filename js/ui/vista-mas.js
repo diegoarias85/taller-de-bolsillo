@@ -29,6 +29,13 @@ function filaNotificaciones() {
   return `<div class="li"><span class="ico">${ic("bell")}</span><div style="min-width:0"><b class="b5">Notificaciones</b><div class="sub" id="not-sub">${sub}</div></div>${ctl}</div>`;
 }
 
+/* Un aviso inventado al momento, para ver cómo llegan al móvil. Con ellas bloqueadas ya sale la ayuda en la fila de arriba. */
+function filaAvisoPrueba() {
+  const n = extra.notif;
+  if (!n?.soportado || n.permiso === "denied") return "";
+  return `<button class="li carousel" data-act="aviso-prueba"><span class="ico">${ic("bell")}</span><span class="fila-txt"><b>Enviar aviso de prueba</b><span class="sub">Para ver cómo te llegan</span></span><span class="muted">›</span></button>`;
+}
+
 export function filaServidor(s = extra.sync) {
   if (PUBLICA) return "";                  // versión pública: sin servidor de casa
   const d = describir(s);
@@ -53,6 +60,7 @@ export function vMas() {
    <button class="li carousel" data-go="talleres"><span class="ico">${ic("store")}</span><span>Mis talleres</span><span class="muted">›</span></button>
    <button class="li carousel" data-act="tema"><span class="ico">${ic("moon")}</span><span>Cambiar tema claro / oscuro</span><span class="muted">›</span></button>
    ${filaNotificaciones()}
+   ${filaAvisoPrueba()}
    ${filaServidor()}
    ${filaInstalar()}
   </div></section>

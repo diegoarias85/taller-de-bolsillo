@@ -13,6 +13,7 @@ import { guardando, TXT_SIN_ESPACIO } from "./errores.js";
 import { go } from "./ruta.js";
 import { pedirRender } from "./render.js";
 import { rueda } from "./rueda-color.js";
+import { botonesFoto, conCamara } from "./elegir-foto.js";
 
 const msgFoto = e => e?.code === "sin-espacio" ? TXT_SIN_ESPACIO : "No se ha podido leer esa imagen";
 
@@ -25,7 +26,7 @@ export function formVehiculo(v) {
   sheet(`${sheetHead(n ? "Nuevo vehículo" : "Editar vehículo")}
   <form id="f-veh">
    <div class="drop"><div class="photo" id="pv-photo"></div>
-    <label class="btn soft con-ico" for="fv-foto"><span class="ico-s">${ic("cam")}</span>Elegir foto</label>
+    ${botonesFoto("fv-foto", "soft")}
     <input id="fv-foto" type="file" accept="image/*" class="so">
     <p class="muted small">Una foto tuya o una imagen del modelo. Las de fondo transparente (PNG) quedan mejor.</p></div>
    <div class="grid2"><label>Marca<input id="fv-ma" required maxlength="40" value="${esc(pv.marca)}" placeholder="Ej. Mazda" autocapitalize="words"></label><label>Modelo<input id="fv-m" maxlength="40" value="${esc(pv.modelo)}" placeholder="Ej. CX-5" autocapitalize="words"></label></div>
@@ -45,6 +46,7 @@ export function formVehiculo(v) {
   </form>`);
   const prev = () => { $("#pv-photo").innerHTML = tmp.url ? `<img src="${tmp.url}" alt="Vista previa" class="${tmp.fotoRecorte ? "cut" : ""}">` : silueta({ ...v, color: tmp.color, tipo: tmp.tipo }); };
   prev();
+  conCamara($("#fv-foto"));
   $("#fv-foto").onchange = async e => {
     const f = e.target.files[0];
     if (!f) return;
@@ -116,10 +118,11 @@ export function formFoto() {
   const v = V(st.vid);
   if (!v) return;
   sheet(`${sheetHead("Foto del vehículo")}<div class="drop"><div class="photo">${foto(v)}</div>
-   <label class="btn green con-ico" for="ff"><span class="ico-s">${ic("cam")}</span>Elegir foto</label>
+   ${botonesFoto("ff", "green")}
    <input id="ff" type="file" accept="image/*" class="so">
    <p class="muted small">Sube una foto tuya o una imagen descargada del modelo. Se guarda reducida para no ocupar espacio.</p>
    ${v.fotoId ? `<button class="btn soft" type="button" id="ff-quitar">Quitar foto y usar silueta</button>` : ""}</div>`);
+  conCamara($("#ff"));
   $("#ff").onchange = async e => {
     const f = e.target.files[0];
     if (!f) return;

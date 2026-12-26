@@ -457,3 +457,8 @@ body:has(.tuto) .toast-act{visibility:hidden}
 @media (max-width:359px){.tuto-dock{gap:4px;padding:6px;--size-dock-btn:46px}}
 @media (max-height:640px){.tuto-cuerpo{gap:14px;padding-block:4px}.tuto-dib{min-height:0;zoom:.8}.tuto-hola{min-height:230px}.tuto-pie{gap:12px}}
 @media (max-height:460px) and (min-width:560px){.tuto>*{max-width:760px}.tuto-cuerpo{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:center}.tuto-dib{zoom:.7}}
+
+/* Hacer foto / Elegir foto */
+.fotos-bot{width:100%}
+.fotos-bot .btn{padding-inline:8px;justify-content:center}
+:has(> input[id$="-cam"]:focus-visible) label[for]:not([for$="-cam"]),:has(> input[type=file]:not([id$="-cam"]):focus-visible) label[for$="-cam"]{outline:none}

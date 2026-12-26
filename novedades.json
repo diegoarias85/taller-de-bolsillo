@@ -1,5 +1,13 @@
 [
   {
+    "numero": "V016",
+    "fecha": "2026-12-26",
+    "cambios": [
+      "Al añadir una foto puedes elegir entre «Hacer foto», que abre la cámara, y «Elegir foto», para usar una guardada en el móvil.",
+      "En Ajustes hay un botón «Enviar aviso de prueba» para ver cómo te llegan las notificaciones."
+    ]
+  },
+  {
     "numero": "V015",
     "fecha": "2026-12-21",
     "cambios": [
