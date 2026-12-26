@@ -32,7 +32,7 @@ addEventListener("popstate", () => {
   if (ignorarPop) { const r = ignorarPop; ignorarPop = null; r(); return; }
   if (document.querySelector(".visor")) { cerrarVisor({ porAtras: true }); return; }
   if (panelAbierto()) { cerrarPanel({ porAtras: true }); return; }
-  if (sheetAbierta()) closeSheet({ porAtras: true });
+  if (sheetAbierta()) pedirCierre({ porAtras: true });
 });
 
 /* Con una hoja, el panel o el visor abiertos, lo de detrás no recibe foco ni lectura (inert); con el visor, tampoco la hoja */
@@ -62,6 +62,7 @@ function devolverFoco() {
 
 export function sheet(html, { estatica = false } = {}) {
   const layer = $("#layer");
+  editado = null;
   if (!layer.innerHTML) { focoAntes = document.activeElement; focoSel = selectorDe(focoAntes); empujar(); }
   layer.innerHTML = `<div class="scrim" data-close${estatica ? " data-estatica" : ""}><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${html}</div></div>`;
   $("#layer .sheet h2")?.setAttribute("id", "sheet-t");
@@ -73,23 +74,76 @@ export function closeSheet({ porAtras = false } = {}) {
   const layer = $("#layer");
   if (!layer.innerHTML) return;
   layer.innerHTML = "";
+  editado = null; cerradaEn = performance.now();
   actualizarInert();
   devolverFoco();
   soltar(porAtras);
 }
+
+/* ---------- Formularios a medias ----------
+   Si se ha tocado algo del formulario de la hoja, cerrarla (fuera, ✕, Escape o atrás) pregunta antes.
+   Un <form data-libre> no pregunta (no hay nada que perder). */
+let editado = null;            // formulario con cambios sin guardar
+let cerradaEn = -1e9;
+const formHoja = () => $("#layer")?.querySelector(".sheet form:not([data-libre])");
+export const hayCambios = () => !!editado?.isConnected;
+/** Para los cambios que no pasan por un campo (quitar una foto o un componente, mover la rueda de color) */
+export function marcarCambios() { editado = formHoja() || null; }
+for (const ev of ["input", "change"]) document.addEventListener(ev, e => {
+  const f = e.target.closest?.("#layer .sheet form:not([data-libre])");
+  if (f) editado = f;
+});
+
+/** Cierre pedido por la persona: con cambios sin guardar, pregunta. closeSheet() cierra sin preguntar. */
+export function pedirCierre({ porAtras = false } = {}) {
+  if (!hayCambios()) { closeSheet({ porAtras }); return; }
+  if (porAtras) history.pushState({ capa: 1 }, "", location.href);      // «atrás» ya ha gastado la entrada de la hoja: se repone
+  const layer = $("#layer"), scrim = layer.querySelector(".scrim"), abierta = layer.querySelector(".salir");
+  const seguir = () => { layer.querySelector(".salir")?.remove(); scrim.inert = false; foco?.isConnected && foco.focus({ preventScroll: true }); };
+  if (abierta) { abierta.querySelector("[data-seguir]").click(); return; }      // otro «atrás» o Escape: se sigue editando
+  const foco = document.activeElement;
+  const el = document.createElement("div");
+  el.className = "salir";
+  el.innerHTML = `<div class="salir-caja" role="alertdialog" aria-modal="true" aria-labelledby="salir-t" aria-describedby="salir-d">
+   <h2 id="salir-t">¿Cerrar sin guardar?</h2><p class="muted" id="salir-d">Se perderá lo que has cambiado.</p>
+   <button class="btn green" type="button" data-seguir>Seguir editando</button>
+   <button class="btn danger" type="button" data-salir>Cerrar sin guardar</button></div>`;
+  layer.append(el);
+  scrim.inert = true;
+  el.querySelector("[data-seguir]").onclick = seguir;
+  el.querySelector("[data-salir]").onclick = () => closeSheet();
+  el.querySelector("[data-seguir]").focus({ preventScroll: true });
+}
+
+/** Envío de formulario a prueba de doble toque: mientras guarda, y medio segundo después, se ignoran más pulsaciones */
+export function unaVez(fn) {
+  let ocupado = false;
+  return async e => {
+    e.preventDefault();
+    if (ocupado) return;
+    ocupado = true;
+    try { await fn(e); } finally { setTimeout(() => { ocupado = false; }, 500); }
+  };
+}
+/* El segundo toque de un doble toque no debe caer en lo que había detrás de la hoja que se acaba de cerrar */
+document.addEventListener("click", e => {
+  if (e.detail && performance.now() - cerradaEn < 350) { e.stopPropagation(); e.preventDefault(); }
+}, true);
 
 export const sheetHead = t => `<div class="row between sheet-h"><h2>${t}</h2><button class="round" data-close aria-label="Cerrar">${ic("x")}</button></div>`;
 
 /** Botón de dos pasos: la primera pulsación cambia el texto («Pulsa otra vez para …»), la segunda ejecuta.
     Si no se confirma en 4 s o el botón pierde el foco, vuelve a su estado inicial (QA C6). */
 export function confirmar(btn, txt, fn) {
-  const original = btn.textContent;
+  const original = btn.innerHTML, nombre = btn.getAttribute("aria-label");
+  const soloIcono = !btn.textContent.trim();      // una ✕: no cabe el texto, se pone en rojo y el aviso sale abajo
   let t = null;
-  const desarmar = () => { clearTimeout(t); if (!btn.dataset.armed) return; delete btn.dataset.armed; btn.textContent = original; };
+  const desarmar = () => { clearTimeout(t); if (!btn.dataset.armed) return; delete btn.dataset.armed; if (soloIcono) btn.setAttribute("aria-label", nombre); else btn.innerHTML = original; };
   btn.setAttribute("aria-live", "polite");
   btn.onclick = () => {
     if (btn.dataset.armed) { clearTimeout(t); fn(); return; }
-    btn.dataset.armed = 1; btn.textContent = txt;
+    btn.dataset.armed = 1;
+    if (soloIcono) { btn.setAttribute("aria-label", txt); toast(txt); } else btn.textContent = txt;
     t = setTimeout(desarmar, 4000);
   };
   btn.addEventListener("blur", () => setTimeout(desarmar, 150));
@@ -167,7 +221,8 @@ export async function cerrarPanel({ porAtras = false } = {}) {
 }
 
 /* ---------- Toasts ---------- */
-const TOAST_MS = 2400;   // --toast-hold
+/* Los avisos cortos duran 2,4 s (--toast-hold); los largos, lo que se tarda en leerlos, hasta 8 s */
+const duracion = t => Math.min(8000, Math.max(2400, 1200 + 65 * String(t).length));
 
 export function toast(t) {
   document.querySelectorAll(".toast:not([data-persist])").forEach(x => x.remove());
@@ -176,7 +231,7 @@ export function toast(t) {
   el.setAttribute("role", "status");
   el.textContent = t;
   document.body.append(el);
-  setTimeout(() => el.remove(), TOAST_MS);
+  setTimeout(() => el.remove(), duracion(t));
 }
 
 /** Toast persistente de «Hay una versión nueva» con acción «Actualizar» (componentes.md 2.4) */

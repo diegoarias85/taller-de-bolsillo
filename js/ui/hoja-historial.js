@@ -21,7 +21,7 @@ export function formHistorial() {
   if (!v) return;
   const recs = ctx.db.records.filter(r => r.vid === v.id && !r.tareas.includes("Compra"));
   cargarPDF().catch(() => {});
-  sheet(`${sheetHead("Historial para vender")}<form id="f-hist">
+  sheet(`${sheetHead("Historial para vender")}<form id="f-hist" data-libre>
    <p class="small muted">Un PDF con ${recs.length === 1 ? "el único trabajo" : `los ${num(recs.length)} trabajos`} de ${esc(v.nombre)}, del más reciente al más antiguo, con fecha, km y taller. No incluye la póliza ni las fotos.</p>
    <label class="check"><input type="checkbox" id="h-c"><span>Incluir lo que costó cada trabajo</span></label>
    <label class="check"><input type="checkbox" id="h-v" ${v.bastidor ? "checked" : "disabled"}><span>Incluir el nº de bastidor${v.bastidor ? "" : " (no lo has rellenado)"}</span></label>

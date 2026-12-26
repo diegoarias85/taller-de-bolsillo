@@ -8,12 +8,12 @@ import { silueta } from "./silueta.js";
 import { foto } from "./componentes.js";
 import { U } from "./fotos-ui.js";
 import { COLORS, V, partesVehiculo } from "./puente.js";
-import { sheet, sheetHead, closeSheet, confirmar, toast } from "./capas.js";
+import { sheet, sheetHead, closeSheet, confirmar, toast, unaVez, marcarCambios } from "./capas.js";
 import { guardando, TXT_SIN_ESPACIO } from "./errores.js";
 import { go } from "./ruta.js";
 import { pedirRender } from "./render.js";
 import { rueda } from "./rueda-color.js";
-import { botonesFoto, conCamara } from "./elegir-foto.js";
+import { botonesFoto, conCamara, preparando, fotosListas } from "./elegir-foto.js";
 
 const msgFoto = e => e?.code === "sin-espacio" ? TXT_SIN_ESPACIO : "No se ha podido leer esa imagen";
 
@@ -35,7 +35,7 @@ export function formVehiculo(v) {
    <label>Nº de bastidor (VIN)<input id="fv-vin" class="vin" value="${esc(v.bastidor)}" maxlength="17" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="17 caracteres, figura en el permiso de circulación"></label>
    <div class="grid2"><label>Tipo<select id="fv-t">${[["coche", "Turismo"], ["suv", "SUV / todoterreno"], ["furgoneta", "Furgoneta"], ["moto", "Moto"]].map(([k, l]) => `<option value="${esc(k)}" ${k === v.tipo ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
     <label>Combustible<select id="fv-c"><option value="">Sin indicar</option>${["Gasolina", "Diésel", "Híbrido", "Eléctrico", "GLP"].map(c => `<option ${c === v.combustible ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>
-   <div class="grid2"><label>Kilómetros<input id="fv-k" inputmode="numeric" autocomplete="off" value="${esc(v.km)}"></label><label>Neumático<input id="fv-ne" maxlength="40" value="${esc(v.neumatico)}" placeholder="225/45 R17"></label></div>
+   <div class="grid2"><label>Kilómetros<input id="fv-k" inputmode="numeric" autocomplete="off" value="${esc(v.km || "")}" placeholder="Ej. 84.500"></label><label>Neumático<input id="fv-ne" maxlength="40" value="${esc(v.neumatico)}" placeholder="225/45 R17"></label></div>
    <div class="grid2"><label>Próxima ITV<input id="fv-i" type="date" value="${esc(v.itv || "")}"></label><label>Seguro vence<input id="fv-sv" type="date" value="${esc(v.seguro?.vence || "")}"></label></div>
    <div class="grid2"><label>Compañía de seguro<input id="fv-sc" maxlength="80" value="${esc(v.seguro?.cia)}" placeholder="Ej. Mapfre"></label><label>Nº de póliza<input id="fv-sp" class="vin" maxlength="40" value="${esc(v.seguro?.poliza)}" autocomplete="off" spellcheck="false" placeholder="Ej. 0123456789"></label></div>
    <div><p class="small muted field-h">Color (para la silueta si no hay foto)</p><div class="swatches">${COLORS.map((c, i) => `<input type="radio" name="col" id="col${i}" value="${esc(c)}" ${c === v.color ? "checked" : ""}><label for="col${i}" style="background:${esc(c)}" aria-label="${["Blanco", "Gris plata", "Gris oscuro", "Negro", "Rojo", "Azul", "Verde", "Amarillo mostaza"][i] || `Color ${i + 1}`}"></label>`).join("")}
@@ -47,16 +47,19 @@ export function formVehiculo(v) {
   const prev = () => { $("#pv-photo").innerHTML = tmp.url ? `<img src="${tmp.url}" alt="Vista previa" class="${tmp.fotoRecorte ? "cut" : ""}">` : silueta({ ...v, color: tmp.color, tipo: tmp.tipo }); };
   prev();
   conCamara($("#fv-foto"));
-  $("#fv-foto").onchange = async e => {
-    const f = e.target.files[0];
+  $("#fv-foto").onchange = e => preparando($("#fv-foto"), ponerFoto(e.target.files[0]));
+  async function ponerFoto(f) {
     if (!f) return;
+    const caja = $("#pv-photo"), entrada = $("#fv-foto");
+    caja.classList.add("preparando");
     try {
       const r = await fotos.desdeArchivo(f);
       if (tmp.subida) fotos.eliminar(tmp.subida).catch(() => {});      // la anterior elegida y no guardada
       tmp.subida = r.id; tmp.fotoId = r.id; tmp.url = await fotos.url(r.id); tmp.fotoRecorte = r.recorte; tmp.fotoPropia = true;
       prev();
-    } catch (err) { toast(msgFoto(err)); }
-  };
+    } catch (err) { entrada._fallo = true; toast(msgFoto(err)); }
+    caja.classList.remove("preparando");
+  }
   $("#fv-t").onchange = e => { tmp.tipo = e.target.value; prev(); };
   /* «Elige tu color»: abre la rueda; cada movimiento cambia el color de la silueta al momento */
   const radioX = $("#col-x"), caja = $("#fv-rueda");
@@ -67,7 +70,7 @@ export function formVehiculo(v) {
       ruedaLista = true;
       rueda(caja, radioX.value || tmp.color || "#3a6b8f", col => {
         radioX.value = col; radioX.checked = true; tmp.color = col;
-        $(".sw-propio .sw-dot").style.background = col; prev();
+        $(".sw-propio .sw-dot").style.background = col; prev(); marcarCambios();
       });
     }
   };
@@ -82,10 +85,10 @@ export function formVehiculo(v) {
     if (!r.ok) return;
     closeSheet(); go("vehiculos"); toast("Vehículo eliminado");
   });
-  $("#f-veh").onsubmit = async e => {
-    e.preventDefault();
+  $("#f-veh").onsubmit = unaVez(async e => {
     const kmN = leerNumero($("#fv-k").value) ?? 0;
     if (Number.isNaN(kmN)) { toast("Escribe los kilómetros solo con números, por ejemplo 120.500"); $("#fv-k").focus(); return; }
+    if (!await fotosListas($("#fv-foto"), e.target.querySelector("[type=submit]"))) return;
     /* Si cambian los km, vehiculos.guardar anota la lectura de hoy (kmFecha y kmLog), como el prototipo */
     const campos = {
       marca: $("#fv-ma").value.trim(), modelo: $("#fv-m").value.trim(), version: $("#fv-ve").value.trim(),
@@ -111,7 +114,7 @@ export function formVehiculo(v) {
     closeSheet();
     go("vehiculo", r.v?.id || v.id);
     toast(n ? "Vehículo añadido" : "Cambios guardados");
-  };
+  });
 }
 
 export function formFoto() {

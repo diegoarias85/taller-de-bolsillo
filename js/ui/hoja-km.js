@@ -4,7 +4,7 @@ import { isoDia } from "../dominio/formato.js";
 import { st, ctx, ahora } from "./estado.js";
 import { $, leerNumero } from "./util.js";
 import { num, V, kmFecha, ritmo, kmHoy, kmEstimado, kmMes, fmtKm, fmtD, hoyISO, chequeoKm, kmPendientes } from "./puente.js";
-import { sheet, sheetHead, closeSheet, toast } from "./capas.js";
+import { sheet, sheetHead, closeSheet, toast, unaVez } from "./capas.js";
 import { guardando } from "./errores.js";
 import { pedirRender } from "./render.js";
 
@@ -54,10 +54,9 @@ export function formKm() {
   <label>Kilómetros que marca ahora el cuentakilómetros<input id="k-v" inputmode="numeric" autocomplete="off" placeholder="${kmEstimado(v) ? "≈ " : ""}${num(est)}" required></label>
   <button class="btn green" type="submit">Guardar lectura</button></form>`);
   $("#k-v").oninput = () => delete $("#k-v").dataset.ok;
-  $("#f-km").onsubmit = async e => {
-    e.preventDefault();
+  $("#f-km").onsubmit = unaVez(async () => {
     const km = kmDe($("#k-v"));
     if (km == null || !await guardarKm(v, km, $("#k-v"))) return;
     closeSheet(); pedirRender("silencioso"); toast("Kilómetros actualizados");
-  };
+  });
 }

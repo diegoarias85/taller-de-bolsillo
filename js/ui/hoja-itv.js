@@ -9,9 +9,10 @@ import { st, ctx, ahora } from "./estado.js";
 import { $, $$, esc, leerNumero } from "./util.js";
 import { ic } from "./iconos.js";
 import { num, fmtD, fmtKm, eur, V, days, hoyISO, kmEstimado, kmHoy, chequeoKm, talleres, legales } from "./puente.js";
-import { sheet, sheetHead, closeSheet, confirmar, toast } from "./capas.js";
+import { sheet, sheetHead, closeSheet, confirmar, toast, unaVez, marcarCambios } from "./capas.js";
 import { guardando } from "./errores.js";
 import { adjuntos } from "./adjuntos.js";
+import { fotosListas } from "./elegir-foto.js";
 import { pedirRender } from "./render.js";
 
 const TAG_RES = { favorable: "t-ok", desfavorable: "t-warn", negativa: "t-bad" };
@@ -22,6 +23,20 @@ const listaEstaciones = () => `<datalist id="dl-itv">${[...new Set([
   ...ctx.db.vehicles.map(v => v.itvInfo?.cita?.estacion?.trim()).filter(Boolean),
   ...talleres().map(t => t.nombre)
 ])].map(n => `<option value="${esc(n)}">`).join("")}</datalist>`;
+
+/** Próxima ITV si se pasa el día `fecha`. null si esa ITV no cambia la próxima: hay otra posterior o la apuntada es más tarde. */
+export function proximaItvPropuesta(v, fecha) {
+  if (!v || ctx.db.records.some(r => r.vid === v.id && r.tareas.includes("ITV") && r.fecha > fecha)) return null;
+  const p = proximaItv(v, fecha);
+  return v.itv && p <= v.itv ? null : p;
+}
+/** ITV favorable apuntada desde «Nuevo mantenimiento»: deja en el vehículo la próxima fecha y quita la cita ya usada y lo pendiente */
+export async function anotarItvFavorable(vid, prox) {
+  const f = await vehiculos.obtener(vid), info = { ...(f.itvInfo || {}) };
+  delete info.pendiente;
+  if (info.cita && info.cita.fecha <= hoyISO()) delete info.cita;
+  return vehiculos.guardar({ ...f, itv: prox, itvInfo: info });
+}
 
 /** Hoja principal: cómo está la ITV, la cita y el historial de inspecciones */
 export function formItv() {
@@ -57,14 +72,13 @@ export function formItv() {
       : `<p class="muted small" style="margin:0 4px">Aún no hay ninguna apuntada. Las que apuntes quedan en el libro de mantenimiento y en el historial para vender.</p>`}
    </section></div>`);
 
-  $("#f-cita").onsubmit = async e => {
-    e.preventDefault();
+  $("#f-cita").onsubmit = unaVez(async () => {
     const nueva = { fecha: $("#c-f").value, hora: $("#c-h").value, estacion: $("#c-e").value.trim().slice(0, 120) };
     if (!nueva.fecha) { toast("Pon el día de la cita"); return; }
     const r = await guardando(async () => { const f = await vehiculos.obtener(v.id); return vehiculos.guardar({ ...f, itvInfo: { ...(f.itvInfo || {}), cita: nueva } }); });
     if (!r.ok) return;
     await pedirRender("silencioso"); toast(`Cita guardada: ${fmtD(nueva.fecha)}${nueva.hora ? " a las " + nueva.hora : ""}`); formItv();
-  };
+  });
   const q = $("#c-quitar");
   if (q) confirmar(q, "Pulsa otra vez para quitar la cita", async () => {
     const r = await guardando(async () => { const f = await vehiculos.obtener(v.id); const { cita: _, ...resto } = f.itvInfo || {}; return vehiculos.guardar({ ...f, itvInfo: resto }); });
@@ -75,10 +89,10 @@ export function formItv() {
   $$("[data-itv-rec]").forEach(b => b.onclick = () => formItvResultado(ctx.db.records.find(r => r.id === b.dataset.itvRec)));
 }
 
-/** Hoja del resultado de una inspección (nueva, o editar una ya apuntada) */
-export function formItvResultado(rec) {
+/** Hoja del resultado de una inspección (nueva, o editar una ya apuntada). `ya`: lo escrito antes en «Nuevo mantenimiento» */
+export function formItvResultado(rec, vid, ya) {
   ctx.hoy = ahora();
-  const v = V(rec?.vid || st.vid);
+  const v = V(rec?.vid || vid || st.vid);
   if (!v) return;
   const n = !rec, cita = v.itvInfo?.cita;
   const hoy = hoyISO();
@@ -117,9 +131,15 @@ export function formItvResultado(rec) {
   $("#i-f").addEventListener("change", pinta);
   $("#i-prox").addEventListener("input", () => { proxTocada = true; });
   ["#i-k", "#i-f"].forEach(s => $(s).addEventListener("input", () => delete $("#i-k").dataset.ok));
+  if (ya) {
+    if (ya.fecha && ya.fecha <= hoy) $("#i-f").value = ya.fecha;
+    $("#i-k").value = ya.km; $("#i-c").value = ya.coste; $("#i-n").value = ya.notas;
+    if (ya.taller) $("#i-e").value = ya.taller;
+    marcarCambios();
+  }
   pinta();
 
-  const fotos = [...(rec?.fotos || [])], originales = new Set(fotos);
+  const fotos = [...(rec?.fotos || ya?.fotos || [])], originales = new Set(rec?.fotos || []);
   adjuntos($("#i-adj"), $("#i-foto"), fotos, ({ quitada } = {}) => {
     if (quitada && !originales.has(quitada)) fotosApi.eliminar(quitada).catch(() => {});
     return true;
@@ -132,8 +152,7 @@ export function formItvResultado(rec) {
     await pedirRender("silencioso"); toast("ITV eliminada"); formItv();
   });
 
-  $("#f-itv").onsubmit = async e => {
-    e.preventDefault();
+  $("#f-itv").onsubmit = unaVez(async e => {
     const r = res(), f = $("#i-f").value, fav = r === "favorable";
     if (!f) { toast("Pon la fecha de la inspección"); return; }
     if (f > hoy) { toast("La fecha no puede ser futura: para eso está la cita"); return; }
@@ -146,6 +165,7 @@ export function formItvResultado(rec) {
       const aviso = chequeoKm(v, f, km, rec);
       if (aviso && !$("#i-k").dataset.ok) { $("#i-k").dataset.ok = 1; toast(aviso + " Pulsa Guardar otra vez si es correcto."); $("#i-k").focus(); return; }
     }
+    if (!await fotosListas($("#i-foto"), e.target.querySelector("[type=submit]"))) return;
     const desc = `ITV ${ITV_RESULTADOS[r].toLowerCase()}${segunda || rec?.desc?.includes("segunda") ? " (segunda inspección)" : ""}${defectos && !fav ? ": " + defectos : ""}`.slice(0, 1000);
     const data = {
       vid: v.id, fecha: f, km, coste: c, taller: $("#i-e").value.trim(), notas: $("#i-n").value.trim(), fotos: [...fotos],
@@ -168,6 +188,6 @@ export function formItvResultado(rec) {
     if (!x.ok) return;
     await pedirRender("silencioso");
     toast(fav ? `ITV favorable. Próxima: ${fmtD(prox)}` : `Apuntada. Tienes hasta el ${fmtD(plazoSegundaItv(f))} para volver`);
-    formItv();
-  };
+    st.vid === v.id ? formItv() : closeSheet();
+  });
 }

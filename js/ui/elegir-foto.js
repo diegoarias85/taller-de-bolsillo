@@ -23,3 +23,23 @@ export function conCamara(input) {
   cam.onchange = e => input.onchange?.(e);
   input.before(cam);
 }
+
+/* Preparar una foto grande tarda unos segundos. Mientras tanto queda apuntado en el input, para que Guardar la espere. */
+export function preparando(input, trabajo) {
+  const p = Promise.allSettled([input._foto, trabajo]);
+  input._foto = p;
+  p.then(() => { if (input._foto === p) input._foto = null; });
+  return trabajo;
+}
+
+/** Espera a las fotos que se estén preparando. Devuelve false si alguna ha fallado durante la espera (ya con su aviso)
+    o si la hoja se ha cerrado: entonces no hay que guardar. */
+export async function fotosListas(input, boton) {
+  input._fallo = false;
+  if (!input._foto) return true;
+  const txt = boton.textContent;
+  boton.textContent = "Preparando la foto…";
+  while (input._foto) await input._foto;
+  boton.textContent = txt;
+  return input.isConnected && !input._fallo;
+}

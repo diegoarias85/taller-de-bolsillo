@@ -31,7 +31,7 @@ export function vVehiculo() {
   </section>
   ${faltan.length ? `<button class="card carousel fila-nav" data-act="editar"><span class="ico t-warn">${ic("doc")}</span><span class="fila-txt"><b>Completa la ficha</b><span class="sub">Falta: ${faltan.join(", ")}</span></span><span class="muted">›</span></button>` : ""}
   <div class="grid3">
-   <div class="tile"><div class="k">Salud</div><div class="v num" style="color:var(--${({ ok: "green-ink", warn: "orange-ink", bad: "red-ink" })[estado(v)] || "muted"})">${estado(v) === "none" ? "—" : salud(v) + "%"}</div></div>
+   <div class="tile"><div class="k">Salud</div><div class="v num" style="color:var(--${({ ok: "green-ink", warn: "orange-ink", bad: "red-ink" })[estado(v)] || "muted"})">${estado(v) === "none" ? "—" : salud(v) + "%"}</div>${estado(v) !== "none" && (!v.itv || !v.seguro?.vence) ? `<div class="sub mini">Sin ${[!v.itv && "ITV", !v.seguro?.vence && "seguro"].filter(Boolean).join(" ni ")}</div>` : ""}</div>
    <button class="tile carousel" data-act="km" aria-label="Actualizar kilómetros"><div class="k">Kilómetros</div><div class="v v-sm num">${kmEstimado(v) ? "≈&#8239;" : ""}${num(kmHoy(v))}</div><div class="sub mini num">${ritmo(v).real ? `${num(kmMes(v))} km/mes` : "Ritmo sin calcular"}</div></button>
    <div class="tile"><div class="k">Gasto total</div><div class="v v-sm num">${eur(total, 0)}</div></div>
   </div>

@@ -100,7 +100,7 @@ function pintarAcciones(s) {
     return;
   }
   const origen = /^https?:/.test(location.origin) ? location.origin : "";
-  acc.innerHTML = `<form id="f-srv">
+  acc.innerHTML = `<form id="f-srv" data-libre>
     ${conf ? dir : `<label>Dirección del servidor<input id="srv-url" type="url" inputmode="url" required value="${esc(origen)}" placeholder="https://mi-servidor" autocomplete="off"></label>`}
     <label>Correo<input id="srv-mail" type="email" required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(correo)}"></label>
     <label>Contraseña<input id="srv-pass" type="password" required autocomplete="current-password"></label>

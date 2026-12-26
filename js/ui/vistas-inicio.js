@@ -34,11 +34,13 @@ export function vInicio() {
 function resumen(n) {
   const nb = n.filter(a => a.s === "bad"), nw = n.filter(a => a.s === "warn");
   const vb = [...new Set(nb.map(a => a.v.nombre))], vw = [...new Set(nw.map(a => a.v.nombre))];
-  const ok = ctx.db.vehicles.filter(v => estado(v) === "ok" || estado(v) === "none").length;
+  const ok = ctx.db.vehicles.filter(v => estado(v) === "ok").length;
+  const sin = ctx.db.vehicles.filter(v => estado(v) === "none").map(v => v.nombre), nada = sin.length === ctx.db.vehicles.length;   // sin datos no es «al día»
   const lista = xs => xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + " y " + xs.at(-1);
-  const s = nb.length ? "bad" : nw.length ? "warn" : "ok";
-  const titulo = nb.length ? `${nb.length} ${nb.length === 1 ? "mantenimiento vencido" : "mantenimientos vencidos"}` : nw.length ? `${nw.length} ${nw.length === 1 ? "cosa por hacer" : "cosas por hacer"} pronto` : "Todo al día";
-  const sub = nb.length ? `En ${lista(vb)}` : nw.length ? `En ${lista(vw)}` : "No hay mantenimientos ni documentos pendientes";
+  const s = nb.length ? "bad" : nw.length ? "warn" : nada ? "none" : "ok";
+  const titulo = nb.length ? `${nb.length} ${nb.length === 1 ? "mantenimiento vencido" : "mantenimientos vencidos"}` : nw.length ? `${nw.length} ${nw.length === 1 ? "cosa por hacer" : "cosas por hacer"} pronto` : nada ? "Sin datos todavía" : "Todo al día";
+  const sub = nb.length ? `En ${lista(vb)}` : nw.length ? `En ${lista(vw)}` : nada ? "Apunta un mantenimiento o las fechas de la ITV y el seguro"
+    : sin.length ? `Faltan datos de ${lista(sin)}` : "No hay mantenimientos ni documentos pendientes";
   return `<button class="card carousel resumen r-${s}" data-go="avisos">
    <div class="row" style="gap:14px;align-items:center"><span class="ico big-ico">${ic(s === "ok" ? "check" : "bell")}</span>
     <div style="min-width:0;flex:1"><h2>${titulo}</h2><p class="sub">${esc(sub)}</p></div><span class="muted" aria-hidden="true">›</span></div>
@@ -115,5 +117,6 @@ export function vAvisos() {
   ${n.length ? n.map(a => `<button class="card carousel aviso" data-car="${esc(a.v.id)}">
     ${thumb(a.v)}<div style="min-width:0"><p class="sub m0">${esc(a.v.nombre)}</p><b class="b5">${esc(a.txt)}</b><div class="sub num">${esc(a.det)}</div></div>${tag(a.s)}</button>`).join("")
     : !ctx.db.vehicles.length ? sinVehiculos()
+    : ctx.db.vehicles.every(v => estado(v) === "none") ? vacio("Sin datos todavía", "Apunta un mantenimiento o las fechas de la ITV y el seguro y aquí saldrá lo que toque.")
     : vacio("Todo al día", "No hay mantenimientos ni documentos pendientes.")}`;
 }

@@ -7,7 +7,7 @@ import { st, ctx } from "./estado.js";
 import { $, $$, esc, leerNumero } from "./util.js";
 import { ic } from "./iconos.js";
 import { TIPOS, INTERVALABLES, V, cadaTxt, extrasDe, fmtD, num, hoyISO } from "./puente.js";
-import { sheet, sheetHead, closeSheet, confirmar, toast } from "./capas.js";
+import { sheet, sheetHead, closeSheet, confirmar, toast, unaVez, marcarCambios } from "./capas.js";
 import { guardando } from "./errores.js";
 import { pedirRender } from "./render.js";
 
@@ -53,7 +53,7 @@ function activarExtra(box) {
   if (nom) nom.addEventListener("input", () => { if (!aMano) poner(pista(nom.value) || "wrench"); });
   const del = box.querySelector(".intv-del");
   if (box.hasAttribute("data-nuevo")) del.onclick = () => box.remove();
-  else confirmar(del, "Pulsa otra vez para quitarlo", () => { box.remove(); toast("Se quitará al guardar. Los registros del libro se conservan"); });
+  else confirmar(del, "Pulsa otra vez para quitarlo", () => { box.remove(); marcarCambios(); toast("Se quitará al guardar. Los registros del libro se conservan"); });
 }
 
 export function formIntervalos() {
@@ -101,8 +101,7 @@ export function formIntervalos() {
     if (!r.ok) return;
     closeSheet(); pedirRender("silencioso"); toast("Intervalos generales restaurados");
   });
-  $("#f-int").onsubmit = async e => {
-    e.preventDefault();
+  $("#f-int").onsubmit = unaVez(async () => {
     const nuevo = {}, mal = (box, txt) => { toast(txt); box.scrollIntoView({ block: "center" }); };
     const vistos = new Set();
     for (const box of $$("#f-int .intv-x")) {
@@ -139,5 +138,5 @@ export function formIntervalos() {
     const r = await guardando(async () => vehiculos.guardar({ ...await vehiculos.obtener(v.id), intervalos: Object.keys(nuevo).length ? nuevo : null }));
     if (!r.ok) return;
     closeSheet(); pedirRender("silencioso"); toast("Componentes guardados");
-  };
+  });
 }

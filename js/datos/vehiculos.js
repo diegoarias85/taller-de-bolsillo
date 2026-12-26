@@ -150,7 +150,7 @@ export async function guardarLecturaKm(id, { fecha, km }) {
     if (!v || v.borrado) throw new ErrorDatos("no-encontrado", "No existe el vehículo " + id);
     await ponerLecturaEnTx(st, id, fecha, km, s);
     const nuevo = { ...v };
-    if (!v.kmFecha || fecha >= v.kmFecha) {
+    if (!v.kmFecha || fecha >= v.kmFecha || v.kmFecha > hoyISO()) {      // una fecha futura es una errata: no bloquea
       nuevo.km = km;
       nuevo.kmFecha = fecha;
     }

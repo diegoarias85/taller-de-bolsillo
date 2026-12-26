@@ -1,5 +1,18 @@
 [
   {
+    "numero": "V017",
+    "fecha": "2026-12-26",
+    "cambios": [
+      "Si te equivocas con los km de un mantenimiento, al corregirlo o borrarlo también se corrigen en el vehículo. Y si la cifra parece demasiado alta, la app te avisa antes de guardar.",
+      "Ya no se pueden apuntar mantenimientos con fecha futura, que dejaban bloqueados los km.",
+      "Al cerrar un formulario con cambios sin guardar, la app pregunta antes.",
+      "Si guardas mientras se prepara una foto, la app la espera para que no se pierda.",
+      "Al apuntar una ITV con el botón +, puedes poner la fecha de la próxima y los avisos cuentan desde ahí.",
+      "Un doble toque en Guardar ya no crea registros repetidos.",
+      "Los avisos largos se leen mejor y duran más, y un vehículo sin datos ya no cuenta como «al día»."
+    ]
+  },
+  {
     "numero": "V016",
     "fecha": "2026-12-26",
     "cambios": [
@@ -58,7 +71,9 @@
   },
   {
     "numero": "V009",
-    "cambios": ["Ajustes muestra el número de versión desde la primera vez que lo abres tras actualizar."]
+    "cambios": [
+      "Ajustes muestra el número de versión desde la primera vez que lo abres tras actualizar."
+    ]
   },
   {
     "numero": "V008",
@@ -69,22 +84,36 @@
   },
   {
     "numero": "V007",
-    "cambios": ["Icono nuevo de la app.", "Iconos nuevos para frenos y para Ajustes."]
+    "cambios": [
+      "Icono nuevo de la app.",
+      "Iconos nuevos para frenos y para Ajustes."
+    ]
   },
   {
     "numero": "V006",
-    "cambios": [{ "txt": "En el libro se marca lo que aún está pendiente de enviar al servidor.", "casa": true }]
+    "cambios": [
+      {
+        "txt": "En el libro se marca lo que aún está pendiente de enviar al servidor.",
+        "casa": true
+      }
+    ]
   },
   {
     "numero": "V005",
-    "cambios": ["Gastos se ha movido dentro de Ajustes."]
+    "cambios": [
+      "Gastos se ha movido dentro de Ajustes."
+    ]
   },
   {
     "numero": "V004",
-    "cambios": ["Ajustes está ahora en el menú de abajo."]
+    "cambios": [
+      "Ajustes está ahora en el menú de abajo."
+    ]
   },
   {
     "numero": "V002",
-    "cambios": ["Cada vehículo puede tener sus propios componentes, como bujías o alternador, con aviso de cuándo toca cambiarlos."]
+    "cambios": [
+      "Cada vehículo puede tener sus propios componentes, como bujías o alternador, con aviso de cuándo toca cambiarlos."
+    ]
   }
 ]

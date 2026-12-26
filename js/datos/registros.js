@@ -8,6 +8,8 @@ import { nuevoId, RE_ID } from "./ids.js";
 import { adoptarEnTx, borrarEnTx } from "./fotos.js";
 import { alPrimerGuardado } from "./almacenamiento.js";
 import { kmFecha } from "../dominio/calculos.js";
+import { hoyISO } from "../dominio/formato.js";
+import { ponerLecturaEnTx } from "./vehiculos.js";
 import { LIMITES, recortar } from "./limites.js";
 
 const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
@@ -33,10 +35,29 @@ export async function obtener(id) {
   return r;
 }
 
+/** ¿Los km que muestra el vehículo salieron de este registro? */
+const esFuente = (v, r) => !!v && !!r && r.km != null && r.km === v.km && r.fecha === v.kmFecha;
+
+/** Vuelve a sacar los km del vehículo de la última lectura que quede (registros y lecturas a mano, sin fechas futuras).
+    Se usa al corregir, mover o borrar el registro del que salían. Si no queda ninguna, no los toca. Devuelve los km nuevos o null. */
+async function recalcularKmEnTx(st, vid, s) {
+  const v = await req(st.vehiculos.get(vid));
+  if (!v || v.borrado) return null;
+  const hoy = hoyISO();
+  const xs = [...await req(st.mantenimientos.index("vid").getAll(vid)), ...await req(st.lecturas_km.index("vid").getAll(vid))]
+    .filter((x) => !x.borrado && x.km != null && x.fecha <= hoy)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.km - a.km);
+  const u = xs[0];
+  if (!u || (u.km === v.km && u.fecha === v.kmFecha)) return null;
+  await req(st.vehiculos.put(sellar({ ...v, km: u.km, kmFecha: u.fecha }, s, v)));
+  return u.km;
+}
+
 /**
  * Crea o actualiza un registro. Para crear no pongas `id` (se genera mnt-<vehículo>-<fecha>-<nn>).
  * El id no cambia aunque cambies la fecha. Si el registro trae km y es igual o más reciente que la
- * última lectura del vehículo, actualiza `km` y `kmFecha` del vehículo (como el prototipo).
+ * última lectura del vehículo, actualiza `km` y `kmFecha` del vehículo (como el prototipo). Si los km del vehículo
+ * salían de este registro y se corrige, se recalculan.
  * @returns el registro guardado
  */
 export async function guardar(r) {
@@ -45,7 +66,7 @@ export async function guardar(r) {
   if (!RE_FECHA.test(String(r.fecha))) throw new Error("Fecha no válida");
   if (!Array.isArray(r.tareas)) throw new Error("Faltan los trabajos realizados");
   const s = await sello();
-  const id = await tx(["mantenimientos", "vehiculos", "fotos"], "readwrite", async (st) => {
+  const id = await tx(["mantenimientos", "vehiculos", "lecturas_km", "fotos"], "readwrite", async (st) => {
     const v = await req(st.vehiculos.get(r.vid));
     if (!v || v.borrado) throw new ErrorDatos("no-encontrado", "No existe el vehículo " + r.vid);
     const previo = r.id ? await req(st.mantenimientos.get(r.id)) : undefined;
@@ -72,10 +93,19 @@ export async function guardar(r) {
     await req(st.mantenimientos.put(sellar(fila, s, previo)));
 
     // ¿pasa a ser la lectura actual del vehículo?
-    if (fila.km != null) {
+    const hoy = hoyISO(), vPrevio = !previo ? null : previo.vid === r.vid ? v : await req(st.vehiculos.get(previo.vid));
+    const cambia = previo && (previo.km !== fila.km || previo.fecha !== fila.fecha || previo.vid !== fila.vid);
+    const corrige = cambia && esFuente(vPrevio, previo);
+    if (corrige) await recalcularKmEnTx(st, previo.vid, s);
+    if (fila.km != null && fila.fecha <= hoy && !(corrige && previo.vid === fila.vid)) {
       const recs = (await req(st.mantenimientos.index("vid").getAll(r.vid))).filter((x) => !x.borrado);
       const f = kmFecha({ records: recs }, v);
-      if (!f || fila.fecha > f || (fila.fecha === f && fila.km > v.km)) {
+      if (!f || f > hoy || fila.fecha > f || (fila.fecha === f && fila.km > v.km)) {
+        /* La lectura que se sustituye se guarda si no consta en ningún sitio: así se puede volver a ella si esta era una errata */
+        if (f && f <= hoy && v.km > 0 && !recs.some((x) => x.fecha === f && x.km === v.km)
+          && !(await req(st.lecturas_km.index("vid").getAll(r.vid))).some((x) => !x.borrado && x.fecha === f)) {
+          await ponerLecturaEnTx(st, r.vid, f, v.km, s);
+        }
         await req(st.vehiculos.put(sellar({ ...v, km: fila.km, kmFecha: fila.fecha }, s, v)));
       }
     }
@@ -86,14 +116,17 @@ export async function guardar(r) {
   return obtener(id);
 }
 
-/** Borra el registro (lógico) y sus fotos. No toca los km del vehículo (como el prototipo). */
+/** Borra el registro (lógico) y sus fotos. Si los km del vehículo salían de él, vuelven a la lectura anterior:
+    en ese caso devuelve los km nuevos; si no, null. */
 export async function eliminar(id) {
   const s = await sello();
-  await tx(["mantenimientos", "fotos"], "readwrite", async (st) => {
+  const km = await tx(["mantenimientos", "vehiculos", "lecturas_km", "fotos"], "readwrite", async (st) => {
     const r = await req(st.mantenimientos.get(id));
     if (!r || r.borrado) throw new ErrorDatos("no-encontrado", "No existe el registro " + id);
     for (const fid of r.fotos || []) await borrarEnTx(st.fotos, fid, s);
     await req(st.mantenimientos.put(sellar({ ...r, borrado: true }, s, r)));
+    return esFuente(await req(st.vehiculos.get(r.vid)), r) ? recalcularKmEnTx(st, r.vid, s) : null;
   });
   emitir("mantenimientos", id, "eliminar");
+  return km ?? null;
 }

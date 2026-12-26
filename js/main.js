@@ -6,7 +6,7 @@ import * as ajustes from "./datos/ajustes.js";
 import { st, ctx, ahora } from "./ui/estado.js";
 import { $, $$ } from "./ui/util.js";
 import { V, talleres } from "./ui/puente.js";
-import { toast, closeSheet, sheetAbierta, cerrarVisor, cerrarPanel, panelAbierto, visor, toastVersionNueva } from "./ui/capas.js";
+import { toast, closeSheet, sheetAbierta, cerrarVisor, cerrarPanel, panelAbierto, visor, toastVersionNueva, pedirCierre, hayCambios } from "./ui/capas.js";
 import { pedirRender, alRenderizar } from "./ui/render.js";
 import { iniciarRutas, go, leerHash } from "./ui/ruta.js";
 import { urlsDe, invalidarUrls } from "./ui/fotos-ui.js";
@@ -186,6 +186,7 @@ async function registrarSW() {
       /* Pulsar una notificación con la app abierta: el SW pide ir a la ruta del aviso (#/vehiculo/…, #/avisos, #/inicio) */
       if (e.data?.tipo === "NAVEGAR" && typeof e.data.hash === "string" && e.data.hash.startsWith("#/")) {
         if (panelAbierto()) return;           // con el tutorial abierto no se cambia de pantalla por detrás
+        if (hayCambios()) { toast("Tienes un formulario sin guardar. Ciérralo o guárdalo para ver el aviso."); return; }
         cerrarVisor(); closeSheet();
         const { view, vid } = leerHash(e.data.hash);
         go(view, vid);
@@ -230,7 +231,7 @@ const ACCIONES = {
 document.addEventListener("click", async e => {
   const t = e.target.closest("[data-go],[data-car],[data-act],[data-filtro],[data-close],[data-rec],[data-modo],[data-doc],[data-taller]");
   if (!t) return;
-  if (t.dataset.close !== undefined) { if (t === e.target || t.tagName === "BUTTON") closeSheet(); return; }
+  if (t.dataset.close !== undefined) { if (t === e.target || t.tagName === "BUTTON") pedirCierre(); return; }
   if (t.dataset.go) go(t.dataset.go);
   else if (t.dataset.car) go("vehiculo", t.dataset.car);
   else if (t.dataset.rec) { const r = ctx.db.records.find(x => x.id === t.dataset.rec); r?.itv ? formItvResultado(r) : formMant(r); }
@@ -259,7 +260,7 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (document.querySelector(".visor")) cerrarVisor(); else if (panelAbierto()) cerrarPanel(); else if (sheetAbierta()) closeSheet();
+  if (document.querySelector(".visor")) cerrarVisor(); else if (panelAbierto()) cerrarPanel(); else if (sheetAbierta()) pedirCierre();
 });
 
 /* ---------- La fecha «hoy» se recalcula cuando la app vuelve a primer plano en otro día ---------- */

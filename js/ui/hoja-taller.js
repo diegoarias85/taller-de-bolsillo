@@ -2,7 +2,7 @@
 import * as talleresApi from "../datos/talleres.js";
 import { $, esc } from "./util.js";
 import { mismo } from "./puente.js";
-import { sheet, sheetHead, closeSheet, confirmar, toast } from "./capas.js";
+import { sheet, sheetHead, closeSheet, confirmar, toast, unaVez } from "./capas.js";
 import { guardando } from "./errores.js";
 import { pedirRender } from "./render.js";
 
@@ -22,8 +22,7 @@ export function formTaller(t) {
     if (!r.ok) return;
     closeSheet(); pedirRender("silencioso"); toast("Contacto eliminado");
   });
-  $("#f-tal").onsubmit = async e => {
-    e.preventDefault();
+  $("#f-tal").onsubmit = unaVez(async () => {
     const data = { nombre: $("#t-n").value.trim(), tel: $("#t-t").value.trim(), dir: $("#t-d").value.trim(), notas: $("#t-o").value.trim() };
     if (!data.nombre) return;
     const r = await guardando(async () => {
@@ -33,5 +32,5 @@ export function formTaller(t) {
     });
     if (!r.ok) return;
     closeSheet(); pedirRender("silencioso"); toast(n ? "Taller guardado" : "Cambios guardados");
-  };
+  });
 }

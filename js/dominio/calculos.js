@@ -231,11 +231,15 @@ export function chequeoKm(db, v, fecha, km, sinRec) {
     ...(v.kmLog || []).map((x) => ({ ...x, q: "la lectura" })),
   ];
   const f = kmFecha(db, v);
-  if (f && !ps.some((p) => p.fecha === f && p.km === v.km)) ps.push({ fecha: f, km: v.km, q: "la lectura" });
+  const suya = sinRec && sinRec.fecha === f && sinRec.km === v.km;      // los km actuales salen del registro que se está corrigiendo
+  if (f && !suya && !ps.some((p) => p.fecha === f && p.km === v.km)) ps.push({ fecha: f, km: v.km, q: "la lectura" });
   const antes = ps.filter((p) => p.fecha < fecha).sort((a, b) => b.km - a.km)[0];
   const despues = ps.filter((p) => p.fecha > fecha).sort((a, b) => a.km - b.km)[0];
   if (antes && km < antes.km) return `Tiene menos km que ${antes.q} del ${fmtD(antes.fecha)} (${fmtKm(antes.km)}).`;
   if (despues && km > despues.km) return `Tiene más km que ${despues.q} del ${fmtD(despues.fecha)} (${fmtKm(despues.km)}).`;
+  /* Salto poco creíble (un cero o una cifra de más): más de 10.000 km y de 200 km al día desde la lectura anterior */
+  const ult = ps.filter((p) => p.fecha <= fecha && p.km > 0).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.km - a.km)[0];
+  if (ult && km - ult.km > 10000 + 200 * dias(fecha, ult.fecha)) return `Son ${fmtKm(km - ult.km)} más que ${ult.q} del ${fmtD(ult.fecha)} (${fmtKm(ult.km)}).`;
   return null;
 }
 

@@ -208,7 +208,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .swatches input:checked+label{box-shadow:0 0 0 2px var(--green)}
 .swatches input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
 
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--toast-offset) + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:var(--r-btn);font-weight:var(--fw-medium);z-index:var(--z-toast);box-shadow:var(--toast-shadow)}
+.toast{width:max-content;max-width:min(calc(100vw - 32px),440px);position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--toast-offset) + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:var(--r-btn);font-weight:var(--fw-medium);z-index:var(--z-toast);box-shadow:var(--toast-shadow)}
 .toast.toast-act{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 18px;bottom:calc(var(--toast-update-offset) + env(safe-area-inset-bottom,0px))}
 .chart text{fill:var(--muted);font-size:var(--fs-chart);font-family:var(--f-ui)}
 
@@ -462,3 +462,22 @@ body:has(.tuto) .toast-act{visibility:hidden}
 .fotos-bot{width:100%}
 .fotos-bot .btn{padding-inline:8px;justify-content:center}
 :has(> input[id$="-cam"]:focus-visible) label[for]:not([for$="-cam"]),:has(> input[type=file]:not([id$="-cam"]):focus-visible) label[for$="-cam"]{outline:none}
+
+/* Avisos largos (V017): se ven más anchos y más tiempo, así que no deben tapar los toques */
+.toast:not(.toast-act){pointer-events:none}
+
+/* Pregunta antes de cerrar un formulario a medias (capas.js pedirCierre) */
+.salir{position:fixed;inset:0;z-index:calc(var(--z-scrim) + 1);background:var(--scrim);display:grid;place-items:center;padding:24px;animation:fade var(--d-fade) ease backwards}
+.salir-caja{background:var(--surface);border-radius:var(--r-md);box-shadow:var(--sheet-shadow);padding:22px;width:100%;max-width:360px;display:grid;gap:10px}
+.salir-caja .btn{width:100%;min-height:48px;margin:0}
+.salir-caja p{margin:0 0 6px}
+
+/* ✕ que pide un segundo toque, y fotos que se están preparando */
+.round[data-armed]{background:var(--red);color:var(--visor-ink)}
+.adj-prep{cursor:default}
+.preparando{opacity:.45}
+
+/* Próxima ITV en «Nuevo mantenimiento» */
+.itv-mas{display:grid;gap:6px}
+.itv-mas[hidden]{display:none}
+.enlace{background:none;border:0;padding:6px 0;margin:-6px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
